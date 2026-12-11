@@ -50,7 +50,9 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
 - **Stack:** Node 24 and pnpm. Astro 7 with React 19 islands, TanStack
   Query, Valibot and Zustand for the front end; Lua 5.3 on `lua@5.3a`
   with `arweave-scheduler@1.0` for the process. Local Lua runs in wasmoon.
-  `tools/` ships with the core and is never edited in a layer.
+  `tools/` ships with the core and is never edited in a layer;
+  `npx @skyf0xx/hedgehog update` replaces it and `core.yaml` with the
+  newest core release's copy.
 - **The target node is arweave.net.** Other operators' nodes are not
   evidence of what it does.
 - **Local first.** `pnpm dev` runs the devnode and the site. Deploy only
