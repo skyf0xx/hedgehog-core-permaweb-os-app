@@ -1,6 +1,6 @@
 {
   "name": "@skyf0xx/hedgehog-core-permaweb-os-app",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Hedgehog's permaweb-os-app core: static front ends on Arweave and lua@5.3a processes on arweave.net, built and tested locally against a devnode, deployed with the Gleam wallet.",
   "type": "module",
   "scripts": {
