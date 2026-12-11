@@ -29,6 +29,8 @@ function run(cmd, args, env = {}) {
 const vitest = (...paths) => run(bin("vitest"), ["run", ...paths]);
 export const build = (t = "local") => run(bin("astro"), ["build"], { PW_TARGET: t });
 
+const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 function hasRealTest(file) {
   const src = fs.readFileSync(file, "utf8");
   return /\b(it|test)\s*\(/.test(src.replace(/\b(it|test)\.todo\s*\(/g, ""));
@@ -176,7 +178,7 @@ const layers = {
       build();
       checkDist(app);
       const index = fs.readFileSync(at("dist/index.html"), "utf8");
-      const unlinked = names.filter((n) => halves(app, n).ui && !onIndex(app, n) && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
+      const unlinked = names.filter((n) => halves(app, n).ui && !onIndex(app, n) && !new RegExp(`href="(\\./)?${escapeRegExp(n)}(\\.html)?"`).test(index));
       if (unlinked.length) fail(`index.html doesn't link to: ${unlinked.join(", ")} (add them to src/pages/index.astro)`);
       ok("index.html links to every feature page; --on-index features render on it");
     } else {
@@ -189,7 +191,7 @@ const layers = {
 
 // The HTML of <section data-feature="name">…</section>, nested sections included; null when absent.
 function section(html, name) {
-  const start = html.search(new RegExp(`<section\\b[^>]*\\bdata-feature="${name}"`));
+  const start = html.search(new RegExp(`<section\\b[^>]*\\bdata-feature="${escapeRegExp(name)}"`));
   if (start < 0) return null;
   const tag = /<(\/?)section\b[^>]*>/g;
   tag.lastIndex = start;
