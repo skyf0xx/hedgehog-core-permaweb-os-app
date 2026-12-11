@@ -18,6 +18,9 @@ export const KINDS = {
   process: { process: true, ui: false, about: "process handlers and reads only, starting blank" },
 };
 
+// Kinds whose UI can render as a section of the landing page instead of a page of its own.
+export const INDEX_KINDS = ["page", "local"];
+
 export const hasProcess = (app) => app.shape !== "frontend";
 export const hasFrontend = (app) => app.shape !== "backend";
 
@@ -62,3 +65,7 @@ export function halves(app, name) {
     ui: hasFrontend(app) && k.ui,
   };
 }
+
+// True when the feature renders on src/pages/index.astro (src/features/<name>/Index.astro)
+// rather than as src/pages/<name>.astro.
+export const onIndex = (app, name) => app.features[name]?.index === true;

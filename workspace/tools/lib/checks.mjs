@@ -7,7 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { bundle, definitions } from "./bundle.mjs";
 import { llms } from "./llms.mjs";
-import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, ROOT, SHAPES } from "./paths.mjs";
+import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
 import { target } from "./target.mjs";
 
 export class CheckError extends Error {}
@@ -131,7 +131,8 @@ const layers = {
     const app = loadApp();
     if (!name) fail("usage: pw check ui <feature>");
     if (!halves(app, name).ui) return ok(`n/a: ${name} has no UI half (${app.shape} app, kind ${app.features[name].kind})`);
-    const page = `src/pages/${name}.astro`;
+    const index = onIndex(app, name);
+    const page = index ? `src/features/${name}/Index.astro` : `src/pages/${name}.astro`;
     if (!fs.existsSync(at(page))) fail(`${page} missing: run node tools/pw.mjs new-feature ${name} --ui`);
     const dir = at("src/features", name);
     const tests = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.test\.(js|jsx)$/.test(f)) : [];
@@ -140,10 +141,16 @@ const layers = {
       vitest(`src/features/${name}`);
     }
     build();
-    const html = fs.readFileSync(at("dist", `${name}.html`), "utf8");
+    let html = fs.readFileSync(at("dist", index ? "index.html" : `${name}.html`), "utf8");
+    let where = `dist/${name}.html`;
+    if (index) {
+      html = section(html, name);
+      if (html === null) fail(`dist/index.html doesn't render ${name}: ${page} must wrap its content in <section data-feature="${name}">, and src/pages/index.astro must render the --on-index features`);
+      where = `dist/index.html, section ${name}`;
+    }
     const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (text.length < 40) fail(`dist/${name}.html has almost no text: put real content in the HTML, not only in an island`);
-    ok(`dist/${name}.html: ${text.length} characters of readable text`);
+    if (text.length < 40) fail(`${where} has almost no text: put real content in the HTML, not only in an island`);
+    ok(`${where}: ${text.length} characters of readable text`);
   },
 
   ship() {
@@ -155,21 +162,23 @@ const layers = {
       const h = halves(app, n);
       if (!KINDS[app.features[n].kind]) fail(`${n}: unknown kind ${app.features[n].kind}`);
       if (h.process && !fs.existsSync(at(`process/features/${n}.lua`))) fail(`${n}: process half missing`);
-      if (h.ui && !fs.existsSync(at(`src/pages/${n}.astro`))) fail(`${n}: page missing`);
+      const page = onIndex(app, n) ? `src/features/${n}/Index.astro` : `src/pages/${n}.astro`;
+      if (h.ui && !fs.existsSync(at(page))) fail(`${n}: ${page} missing`);
     }
     ok(`${names.length} feature(s) present: ${names.join(", ")}`);
     if (hasProcess(app)) {
       checkBundle(app);
       for (const f of ["process/app.lua", ...fs.readdirSync(at("process/features")).map((f) => `process/features/${f}`)]) checkDocs(f);
     }
-    vitest();
+    // Each layer's check already required its tests; an app of static pages has none.
+    vitest("--passWithNoTests");
     if (hasFrontend(app)) {
       build();
       checkDist(app);
       const index = fs.readFileSync(at("dist/index.html"), "utf8");
-      const unlinked = names.filter((n) => halves(app, n).ui && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
+      const unlinked = names.filter((n) => halves(app, n).ui && !onIndex(app, n) && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
       if (unlinked.length) fail(`index.html doesn't link to: ${unlinked.join(", ")} (add them to src/pages/index.astro)`);
-      ok("index.html links to every feature page");
+      ok("index.html links to every feature page; --on-index features render on it");
     } else {
       fs.mkdirSync(at("dist"), { recursive: true });
       fs.writeFileSync(at("dist/llms.txt"), llms(target("local")));
@@ -177,6 +186,20 @@ const layers = {
     }
   },
 };
+
+// The HTML of <section data-feature="name">…</section>, nested sections included; null when absent.
+function section(html, name) {
+  const start = html.search(new RegExp(`<section\\b[^>]*\\bdata-feature="${name}"`));
+  if (start < 0) return null;
+  const tag = /<(\/?)section\b[^>]*>/g;
+  tag.lastIndex = start;
+  let depth = 0, m;
+  while ((m = tag.exec(html))) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(start, tag.lastIndex);
+  }
+  return html.slice(start);
+}
 
 export function check(layer, name) {
   if (!layers[layer]) fail(`unknown layer ${layer}: shell, process, ui or ship`);

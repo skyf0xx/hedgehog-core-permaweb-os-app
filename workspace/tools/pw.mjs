@@ -7,7 +7,7 @@ import { check, CheckError } from "./lib/checks.mjs";
 import { deploy, links, remoteCheck } from "./lib/deploy.mjs";
 import { startGleamSession } from "./lib/gleam-sign.mjs";
 import { llms } from "./lib/llms.mjs";
-import { FEATURE_NAME, halves, hasFrontend, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, SHAPES } from "./lib/paths.mjs";
+import { FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, SHAPES } from "./lib/paths.mjs";
 import { client } from "./lib/process-client.mjs";
 import { DEV_IDENTITIES, target } from "./lib/target.mjs";
 import { linkFeatures, newApp, newFeature } from "./generators/generate.mjs";
@@ -16,7 +16,8 @@ const HELP = `pw: build, test and deploy a permaweb app
 
 Planning (writes app.json; run at intake)
   app --shape frontend|backend|full --name <name> [--description <text>]
-  feature add <name> --kind <kind> [--title <text>] [--no-process]
+  feature add <name> --kind <kind> [--title <text>] [--no-process] [--on-index]
+      --on-index: a page or local feature renders as a section of the landing page, with no page of its own
       kinds:${Object.entries(KINDS).map(([k, v]) => `\n        ${k.padEnd(8)} ${v.about}`).join("")}
   feature list
 
@@ -81,20 +82,22 @@ async function main() {
         console.log(`${app.name} (${app.shape})`);
         for (const [n, f] of Object.entries(app.features)) {
           const h = halves(app, n);
-          const layers = `process ${h.process ? "builds" : "no-op"} · ui ${h.ui ? "builds" : "no-op"}`;
+          const layers = `process ${h.process ? "builds" : "no-op"} · ui ${h.ui ? (f.index ? "builds on /" : "builds") : "no-op"}`;
           console.log(`  ${n.padEnd(16)} ${f.kind.padEnd(8)} ${layers.padEnd(30)} ${f.title ?? ""}`);
         }
         return;
       }
       if (rest[0] !== "add") throw new Error("usage: pw feature add <name> --kind <kind> [--title <text>] | pw feature list");
-      const kind = flag("kind"), title = flag("title"), noProcess = flag("no-process");
+      const kind = flag("kind"), title = flag("title"), noProcess = flag("no-process"), index = flag("on-index");
       const name = argv[2];
       if (!FEATURE_NAME.test(name ?? "")) throw new Error("feature names are snake_case: guest_book");
       if (!KINDS[kind]) throw new Error(`--kind: ${Object.keys(KINDS).join(", ")}`);
       if (KINDS[kind].process === true && !hasProcess(app)) throw new Error(`kind ${kind} needs a process; this app is ${app.shape}`);
       if (!KINDS[kind].ui && !hasProcess(app)) throw new Error(`kind ${kind} has no UI; this app is ${app.shape}`);
       if (KINDS[kind].ui && !KINDS[kind].process && !hasFrontend(app)) throw new Error(`kind ${kind} is UI only; this app is ${app.shape}`);
-      app.features[name] = { kind, title: typeof title === "string" ? title : name.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), ...(noProcess ? { process: false } : {}) };
+      if (index && !INDEX_KINDS.includes(kind)) throw new Error(`--on-index: only ${INDEX_KINDS.join(" and ")} features render on the landing page`);
+      if (index && !hasFrontend(app)) throw new Error(`--on-index: this app is ${app.shape} and has no landing page`);
+      app.features[name] = { kind, title: typeof title === "string" ? title : name.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), ...(noProcess ? { process: false } : {}), ...(index ? { index: true } : {}) };
       saveApp(app);
       return console.log(`app.json: feature ${name} (${kind})`);
     }

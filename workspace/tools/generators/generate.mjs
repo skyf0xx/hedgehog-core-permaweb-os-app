@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, pascal, rel } from "../lib/paths.mjs";
+import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, pascal, rel } from "../lib/paths.mjs";
 
 const T = path.join(path.dirname(fileURLToPath(import.meta.url)), "templates");
 
@@ -84,9 +84,13 @@ export function newFeature(name, { force = false, only } = {}) {
   }
   if (h.ui && only !== "process") {
     const dir = path.join(T, "web/features", f.kind);
+    const index = onIndex(app, name);
     for (const file of fs.readdirSync(dir)) {
-      if (file === "page.astro") w.copy(`web/features/${f.kind}/page.astro`, `src/pages/${name}.astro`);
-      else w.copy(`web/features/${f.kind}/${file}`, `src/features/${name}/${file.replace(/^Feature\b/, Feature)}`);
+      if (file === "page.astro") {
+        if (!index) w.copy(`web/features/${f.kind}/page.astro`, `src/pages/${name}.astro`);
+      } else if (file === "index-section.astro") {
+        if (index) w.copy(`web/features/${f.kind}/index-section.astro`, `src/features/${name}/Index.astro`);
+      } else w.copy(`web/features/${f.kind}/${file}`, `src/features/${name}/${file.replace(/^Feature\b/, Feature)}`);
     }
   }
   const out = w.report();
@@ -102,7 +106,7 @@ export function linkFeatures() {
   if (!hasFrontend(app) || !fs.existsSync(file)) return console.log("  n/a: no index page");
   let index = fs.readFileSync(file, "utf8");
   const mark = index.match(/^([ \t]*)<!-- feature links[^>]*-->/m);
-  const missing = Object.keys(app.features).filter((n) => halves(app, n).ui && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
+  const missing = Object.keys(app.features).filter((n) => halves(app, n).ui && !onIndex(app, n) && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
   if (!missing.length) return console.log("  index.astro links every feature page");
   if (!mark) return console.log(`  index.astro has no "feature links" placeholder; link these by hand: ${missing.join(", ")}`);
   const lines = missing.map((n) => `${mark[1]}<li><a href="${n}">${esc(app.features[n].title ?? pascal(n))}</a></li>`);

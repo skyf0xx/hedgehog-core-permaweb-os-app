@@ -49,11 +49,16 @@ Run once per request, before `shell` is claimed.
    replays moves), `page` (static content), `local` (an interactive tool
    whose data stays in the browser), `process` (handlers and reads,
    starting blank). Pick the kind whose template is closest; the layer
-   adapts it. One feature is one page and one slice of process state.
-   Propose the list and get explicit go-ahead.
+   adapts it. One feature is one page and one slice of process state,
+   except that a `page` or `local` feature can render as a section of the
+   landing page instead (`--on-index`): use it for a one-page site, or for
+   content that belongs on `/`. A landing page with no other pages is one
+   or more `--on-index` features. Propose the list and get explicit
+   go-ahead.
 5. **Record it.** `node tools/pw.mjs app --shape <shape> --name "<Name>"
    --description "<one line>"`, then `node tools/pw.mjs feature add
-   <snake_name> --kind <kind> [--title "<Title>"]` per feature. `node
+   <snake_name> --kind <kind> [--title "<Title>"] [--on-index]` per
+   feature. `node
    tools/pw.mjs feature list` shows which layers each feature builds.
 6. **Add one intent per feature**: `hedgehog intent add --id <name>
    --goal "<what it does for the user>" --outcome "<the handlers, reads

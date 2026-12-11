@@ -44,7 +44,9 @@ exactly what its ALLOWED SCOPE names.
   `@params`, plus simulator tests in `process/test/<name>.test.js`.
 - **`ui`**: the feature's page (`src/pages/<name>.astro`) and its island
   under `src/features/<name>/`, with tests of its pure logic
-  (validation, rules, the parity with the Lua handler).
+  (validation, rules, the parity with the Lua handler). A feature marked
+  `index: true` in `app.json` has no page: it is a section,
+  `src/features/<name>/Index.astro`, that the landing page renders.
 - **`ship`** (once): its generator links every feature page from the
   index. Fix what `check ship` reports: page weight, CSP, missing text.
 

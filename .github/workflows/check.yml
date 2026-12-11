@@ -39,6 +39,9 @@ jobs:
             features: "timer:local about:page"
           - shape: backend
             features: "names:records"
+          # A one-page site: every feature renders on the landing page.
+          - shape: frontend
+            features: "hero:page:index notes:local:index"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,7 +60,10 @@ jobs:
           pnpm install --frozen-lockfile
           node tools/pw.mjs doctor
           node tools/pw.mjs app --shape "$SHAPE" --name "CI $SHAPE"
-          for f in $FEATURES; do node tools/pw.mjs feature add "${f%%:*}" --kind "${f##*:}"; done
+          for f in $FEATURES; do
+            IFS=: read -r name kind where <<< "$f"
+            node tools/pw.mjs feature add "$name" --kind "$kind" ${where:+--on-index}
+          done
           node tools/pw.mjs new-app
           node tools/pw.mjs check shell
           for f in $FEATURES; do
@@ -69,3 +75,6 @@ jobs:
           done
           node tools/pw.mjs link-features
           node tools/pw.mjs check ship
+          if [ "$SHAPE" = frontend ] && echo "$FEATURES" | grep -q ':index'; then
+            test "$(ls dist/*.html | wc -l)" -eq 2
+          fi

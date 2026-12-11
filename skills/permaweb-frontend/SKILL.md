@@ -108,6 +108,16 @@ anything else that reads the browser (persisted stores, `Date.now()`,
 localStorage). Anything else throws React error #418. Timestamps are
 absolute UTC (`utc()`), never relative. No suspense in islands.
 
+## Features on the landing page
+
+A `page` or `local` feature added with `--on-index` has no page of its
+own. Its `ui` layer writes `src/features/<name>/Index.astro`, a
+`<section data-feature="<name>">` that `src/pages/index.astro` renders in
+`app.json` order; never edit `index.astro` to add it. `check ui` reads that
+section of `dist/index.html` and needs 40 characters of readable text in
+it. `ship` needs no link to it. With no feature pages at all, the index
+shows no link list.
+
 ## Frontend-only features
 
 - **`page`**: an Astro page, no island unless it needs one.
