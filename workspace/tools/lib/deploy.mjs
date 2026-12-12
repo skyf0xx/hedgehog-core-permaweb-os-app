@@ -146,15 +146,23 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   const approvals = steps.reduce((n, s) => n + s.approvals, 0);
   log(`\nDeploy plan for ${app.name} (${app.shape}):`);
   steps.forEach((s, i) => log(`  ${i + 1}. ${s.what}: ${s.fee ? `about ${ar(s.fee)} AR` : "free"}; ${s.time}`));
+  if (ref) log(`  Signed by ${ref.authority} (the stable link's wallet): unlock it in Gleam before deploying.`);
   log(`  Total: about ${ar(total)} AR, ${approvals} approval${approvals === 1 ? "" : "s"} in Gleam. Everything published is permanent and public.${dry ? " DRY: signs, posts nothing." : ""}`);
   const expect = signerFor({ reference: ref, name, signer: process.env.GLEAM_ADDRESS });
   if (planOnly) return { steps, approvals };
 
+  // What follows the last approval, for the signing page and the "Signing done." marker.
+  const share = ref?.short ? (d.name ? `https://${d.name.name}.arweave.net/` : `https://${ref.short}.arweave.net/`) : null;
+  const next = !hasFrontend(app)
+    ? { page: "The deploy finishes on its own.", log: "Finishing." }
+    : share
+      ? { page: `Your share link is unchanged: ${share} It shows this version in ${TIMES.move}.`, log: `The share link is unchanged: ${share} Waiting for it to show this version (${TIMES.move}).` }
+      : { page: `Your share link appears in ${TIMES.short}.`, log: `Waiting for the share link (${TIMES.short}).` };
   const gleam = await startGleamSession({
     expect,
     open: !process.env.NO_OPEN,
     label: `Deploy ${app.name}`,
-    after: "The deploy finishes on its own and prints your links in your console.",
+    after: next.page,
     total: approvals,
   });
   if (expect) log(`\nEvery approval must come from ${expect}: the signing page refuses any other wallet.`);
@@ -257,12 +265,13 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   }
   saveDeploy(out);
   record({ frontend: out.frontend?.id, process: out.process?.pid });
-  return links(out, { log, wait: true, shortWait: out.reference && !out.reference.short ? 30 : 0 });
+  log(`\nSigning done. ${next.log}`);
+  return links(out, { log, wait: true, shortWait: out.reference && !out.reference.short ? 30 : 0, quiet: true });
 }
 
 // Fills in the stable link's short form once its item is in a block, and
 // keeps it in deploy.json. With wait, polls up to the given minutes.
-export async function short(d = loadDeploy(), { wait = 0, log = console.log } = {}) {
+export async function short(d = loadDeploy(), { wait = 0, quiet = false, log = console.log } = {}) {
   if (!d.reference || d.reference.short) return d;
   const until = Date.now() + wait * 60_000;
   for (let i = 0; ; i++) {
@@ -273,19 +282,19 @@ export async function short(d = loadDeploy(), { wait = 0, log = console.log } = 
       return d;
     }
     if (Date.now() >= until) return d;
-    if (i === 0) log(`  Waiting for the short link: it exists once the stable link is in a block (${TIMES.short}). Meanwhile the site works at ${d.reference.sandbox}`);
+    if (i === 0 && !quiet) log(`  Waiting for the short link: it exists once the stable link is in a block (${TIMES.short}). Meanwhile the site works at ${d.reference.sandbox}`);
     await sleep(30_000);
   }
 }
 
-export async function links(d = loadDeploy(), { log = console.log, wait = false, shortWait = 0 } = {}) {
+export async function links(d = loadDeploy(), { log = console.log, wait = false, shortWait = 0, quiet = false } = {}) {
   const app = loadApp();
   if (wait && d.frontend) {
     await waitFor(d.frontend.sandbox, { build: d.frontend.build, log });
     if (d.reference && !(await waitFor(d.reference.sandbox, { build: d.frontend.build, tries: 40, every: 15_000, about: TIMES.move, log })))
       log(`  The stable link still serves the previous version: it follows in ${TIMES.move}. This version's own link works now.`);
   }
-  d = await short(d, { wait: shortWait, log });
+  d = await short(d, { wait: shortWait, quiet, log });
   log(`\n${app.name} is live.`);
   if (d.frontend) {
     const ref = d.reference;

@@ -142,7 +142,7 @@
   function finish() {
     end();
     $("progress").textContent = total ? "All " + total + " approvals done" : "Done";
-    say("You can close this window now. " + AFTER, "done");
+    say(AFTER + " You can close this window now.", "done");
     title("✓ Done");
   }
 
