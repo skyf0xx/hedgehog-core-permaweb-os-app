@@ -185,6 +185,7 @@ const layers = {
     // Each layer's check already required its tests; an app of static pages has none.
     vitest("--passWithNoTests");
     if (hasFrontend(app)) {
+      checkShareImage(app);
       build();
       checkDist(app);
       const index = fs.readFileSync(at("dist/index.html"), "utf8");
@@ -198,6 +199,20 @@ const layers = {
     }
   },
 };
+
+// A share image added after launch takes a redeploy at a new id, so the first
+// shared link would carry no preview: ship requires it.
+function checkShareImage(app) {
+  const file = at("og/og.png");
+  if (!fs.existsSync(file)) fail("og/og.png missing: make a 1200×630 PNG share image that matches the site (skills/permaweb-frontend, references/games-and-media.md, \"Icons and share previews\")");
+  const png = fs.readFileSync(file);
+  if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.toString("latin1", 12, 16) !== "IHDR") fail("og/og.png is not a PNG");
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+  if (w !== 1200 || h !== 630) fail(`og/og.png is ${w}×${h}: share cards expect 1200×630`);
+  if (png.length > 100_000) warn(`og/og.png is ${Math.round(png.length / 1000)} KB: over 100 KB it publishes on L1 (about 0.003 AR) instead of free; compress it to stay free`);
+  ok(`og/og.png: 1200×630, ${Math.round(png.length / 1000)} KB`);
+  if (!app.description?.trim()) warn("app.json has no description, so og:description is empty: it is set at planning intake (pw app --description); ask the user for one before deploying");
+}
 
 // The HTML of <section data-feature="name">…</section>, nested sections included; null when absent.
 function section(html, name) {

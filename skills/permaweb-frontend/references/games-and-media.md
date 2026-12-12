@@ -66,9 +66,17 @@ issue (`hedgehog-permaweb-loop`).
 - `public/favicon.svg` (generated with the app's initials); add
   `apple-touch-icon.png` (180×180) and a `manifest.webmanifest` only if
   the app should be installable. All `href`s relative.
-- Share previews: put a 1200×630 PNG at `og/og.png`. Deploy publishes it
-  first and sets `og:image` to its sandbox URL, since crawlers need an
-  absolute URL and the site's own id doesn't exist until it is published.
+- Share previews: the `ship` layer of a frontend or full app makes a
+  1200×630 PNG at `og/og.png`, and `check ship` fails without one. Match
+  the site: its colors, its name in large type, one line on what it does,
+  readable when the card is shown about 500 px wide. Keep it at 100 KB or
+  less so it publishes free (over that it goes on L1, about 0.003 AR).
+  Make it without a new dependency: a 1200×630 page screenshotted in a
+  browser, or an image tool already on the machine (`sips`, ImageMagick).
+  Deploy publishes it first and sets `og:image` to its sandbox URL, since
+  crawlers need an absolute URL and the site's own id doesn't exist until
+  it is published. An image added after launch needs a redeploy at a new
+  id, so the first shared link would have no preview.
 
 ## Fonts
 

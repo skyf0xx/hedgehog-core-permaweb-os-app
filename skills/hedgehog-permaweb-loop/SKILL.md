@@ -15,7 +15,10 @@ restating them.
 name, and each feature is one intent with a `process` → `ui` chain.
 `shell` is `once: true` and comes first; `ship` is `once: true` and
 `exclusive: true`, and unlocks when every feature has finished `ui`. It is
-the integration point where the `reviewer` pass lands.
+the integration point where the `reviewer` pass lands. For a frontend or
+full app it also makes the share image `og/og.png` (`permaweb-frontend`,
+references, "Icons and share previews"): `check ship` fails without it,
+because an image added after launch takes a redeploy at a new id.
 
 ## Planning intake
 
@@ -176,6 +179,9 @@ own repo, and approval of one issue is never approval of another.
 - The client-side validation matches the Lua handler's (the feature's UI
   test checks it), so a doomed message is never signed.
 - No wallet, key or secret in any file.
+- Frontend or full app: `og/og.png` shows what the site is, and its
+  title and text read at card size (about 500 px wide); `og:description`
+  is a real sentence about the app.
 
 ## Correction Protocol
 

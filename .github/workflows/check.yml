@@ -59,7 +59,7 @@ jobs:
           set -e
           pnpm install --frozen-lockfile
           node tools/pw.mjs doctor
-          node tools/pw.mjs app --shape "$SHAPE" --name "CI $SHAPE"
+          node tools/pw.mjs app --shape "$SHAPE" --name "CI $SHAPE" --description "A $SHAPE app built by CI."
           for f in $FEATURES; do
             IFS=: read -r name kind where <<< "$f"
             node tools/pw.mjs feature add "$name" --kind "$kind" ${where:+--on-index}
@@ -74,6 +74,10 @@ jobs:
             node tools/pw.mjs check ui "$n"
           done
           node tools/pw.mjs link-features
+          if [ "$SHAPE" != backend ]; then
+            mkdir -p og
+            node -e 'const z=require("zlib"),w=1200,h=630,row=Buffer.alloc(1+w*3,0x40);row[0]=0;const raw=Buffer.concat(Array(h).fill(row));const crc=(b)=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};const chunk=(t,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=2;require("fs").writeFileSync("og/og.png",Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",z.deflateSync(raw)),chunk("IEND",Buffer.alloc(0))]))'
+          fi
           node tools/pw.mjs check ship
           if [ "$SHAPE" = frontend ] && echo "$FEATURES" | grep -q ':index'; then
             test "$(ls dist/*.html | wc -l)" -eq 2
