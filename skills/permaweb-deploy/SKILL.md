@@ -89,7 +89,9 @@ Only when the user asks. Never as a layer, never as a guess.
    passes.
 2. **Plan**: `node tools/pw.mjs deploy --plan`. Show the user the steps,
    the total in AR, and that everything published is permanent and
-   public. Get a go-ahead on that plan.
+   public. When the plan names the signing wallet (`Signed by …`, also
+   the "Deploy wallet" line in `CLAUDE.md`), tell the user to unlock that
+   wallet in Gleam. Get a go-ahead on that plan.
 3. **Prerequisite**: the Gleam wallet browser extension, unlocked, with
    enough AR for the plan's total (a frontend-only app needs none). If the
    user has no wallet, have them install Gleam
@@ -108,37 +110,56 @@ Only when the user asks. Never as a layer, never as a guess.
    approval (the code upload, the process, the share image, the files,
    the manifest, the stable link, a linked name, SetFrontend) shows its
    decoded tags, fee and size.
-   Watch the deploy's output for each `Approval <k> of <n>: waiting for
-   you to sign …` line (a background watcher on its output, not a
-   check after it ends) and tell the user at each one that approval k
-   of n is ready in the page. Never try to sign on their behalf.
-   `DRY=1` or `--dry` signs everything and posts nothing.
-5. **When it finishes**, it waits until this version and the stable
-   link serve the new build; on the first deploy it also waits for the
-   short link (about 4 min, up to about 20) and prints it. Tell the user
-   before the wait starts that the deploy is done and the short link is
-   on its way, and that the site already works at the stable link
-   meanwhile. Then give the user:
-   - **Share**: the short link (`https://<number><unit>.arweave.net/`,
-     for example `https://393345755030k.arweave.net/`). This is the one
-     link to give, every time: it always serves the latest deploy and
-     never changes. A linked name (`https://<name>.arweave.net/`) comes
-     first when there is one.
-   - **Stable link**: `https://<base32(reference id)>.arweave.net/`, the
-     same site at its own origin, so browser storage carries over between
-     versions. Give it as the share link only while the short link isn't
-     ready, and say the short link follows (`node tools/pw.mjs links
-     --short` waits for it and prints it).
-   - **This version**: the manifest's sandbox, pinned to this build.
-   - **llms.txt**, and for a process its id, its Config and State URLs.
-   - For a new process: reads answer 425 for about 20 min, so the app
-     says "isn't confirmed yet" until then, and writes work once the
-     process is mined (about 2 min). Tell them when to come back.
-   Never give `https://arweave.net/<id>` as a share link: it only
-   redirects and carries no preview tags, so a shared post shows no
-   card. `node tools/pw.mjs links` prints the links again; `status`
-   shows what is deployed.
-6. **Commit** `deploy.json` as `chore: deploy`. It records what is live
+   Watch the deploy's output with a background watcher (not a check
+   after it ends) for two kinds of line, and relay each one at once:
+   - `Approval <k> of <n>: waiting for you to sign …`: tell the user
+     approval k of n is ready in the page. With the last one (k = n),
+     say in the same message what follows: on a first deploy, "after
+     this one, the deploy waits for your permanent link, about 4 min (up
+     to 20); I'll tell you when it's ready"; on a redeploy, that the
+     share link stays the same, and give it.
+   - `Signing done. …`: signing is over. Tell the user what the line
+     says is happening and how long it takes.
+   Never try to sign on their behalf. `DRY=1` or `--dry` signs
+   everything and posts nothing.
+5. **When it finishes**, it has waited until this version and the stable
+   link serve the new build, and on a first deploy until the short link
+   exists (about 4 min, up to about 20). Give the user one link:
+   **Share**, the short link (`https://<number><unit>.arweave.net/`, for
+   example `https://393345755030k.arweave.net/`), or the linked name
+   (`https://<name>.arweave.net/`) when there is one. It always serves the
+   latest deploy and never changes. For a new process, add when reads
+   start working: they answer 425 for about 20 min, so the app says
+   "isn't confirmed yet" until then, and writes work once the process is
+   mined (about 2 min).
+
+   `node tools/pw.mjs links` prints every link for you: **Stable link**
+   (`https://<base32(reference id)>.arweave.net/`, the same site at its
+   own origin), **This version** (pinned to this build), llms.txt, and a
+   process's id, Config and State. Give those only when the user asks,
+   or the stable link when the short link isn't ready yet, with one line
+   saying the share link follows (`node tools/pw.mjs links --short`
+   waits for it and prints it). Never give `https://arweave.net/<id>`: it
+   only redirects and carries no preview tags, so a shared post shows no
+   card. `status` shows what is deployed.
+6. **Record the share link in `CLAUDE.md`** when the deploy produced a
+   new `reference.short` (the first deploy, or `--new-reference`): add,
+   or replace, a `## Live` section at the end of the project's root
+   `CLAUDE.md` with `deploy.json`'s values, the wallet as its first 6
+   and last 7 characters:
+
+   ```markdown
+   ## Live
+
+   - Share link: https://<reference.short>.arweave.net/ (always serves the latest deploy)
+   - Deploy wallet: <first 6>…<last 7> (Gleam). Every deploy must be signed by this wallet.
+   ```
+
+   Later sessions then have both without reading `deploy.json`; the
+   address is public. When asked for the app's link, give the Share
+   link from there, or from `node tools/pw.mjs links`.
+7. **Commit** `deploy.json` (and `CLAUDE.md` when step 6 changed it) as
+   `chore: deploy`. `deploy.json` records what is live
    and is what later deploys compare against: `frontend` (this version's
    manifest), `reference` (the stable link: `id`, `authority`, `target`,
    `timestamp`, `url`, `sandbox`, and `short` once known), `name` (a
