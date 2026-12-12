@@ -48,7 +48,9 @@ exactly what its ALLOWED SCOPE names.
   `index: true` in `app.json` has no page: it is a section,
   `src/features/<name>/Index.astro`, that the landing page renders.
 - **`ship`** (once): its generator links every feature page from the
-  index. Fix what `check ship` reports: page weight, CSP, missing text.
+  index. For a frontend or full app, make the share image `og/og.png`
+  (`permaweb-frontend`, references, "Icons and share previews"). Fix what
+  `check ship` reports: page weight, CSP, missing text, the share image.
 
 A layer whose half the app doesn't have (a `ui` layer on a backend app, a
 `process` layer for a `page` feature) is closed as a no-op by the
