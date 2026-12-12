@@ -62,6 +62,16 @@ export function permaweb() {
               .replace(/new URL\((["'`])\.\/_astro\//g, "new URL($1./");
             if (out !== src) fs.writeFileSync(full, out);
           }
+          // CSS also gets ./_astro/ URLs (fonts and other assets imported
+          // from src/), and a stylesheet inside _astro/ that references
+          // ./_astro/<file> resolves to _astro/_astro/<file> -> 404. Rewrite
+          // those to ./ like the JS chunks above.
+          for (const file of fs.readdirSync(assets).filter((f) => f.endsWith(".css"))) {
+            const full = path.join(assets, file);
+            const src = fs.readFileSync(full, "utf8");
+            const out = src.replace(/url\((['"]?)\.\/_astro\//gi, "url($1./");
+            if (out !== src) fs.writeFileSync(full, out);
+          }
         }
         const html = files().filter((f) => f.endsWith(".html"));
         for (const f of html) {

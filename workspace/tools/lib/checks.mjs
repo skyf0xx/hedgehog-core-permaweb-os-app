@@ -97,6 +97,16 @@ function checkDist(app) {
   if (!fs.existsSync(path.join(dist, "llms.txt"))) fail("dist/llms.txt missing");
   const sw = path.join(dist, "sw.js");
   if (fs.existsSync(sw) && fs.readFileSync(sw, "utf8").includes("/* PRECACHE */")) fail("dist/sw.js precache list was not filled");
+  // A stylesheet inside _astro/ must never reference ./_astro/ (a nested
+  // path that 404s: _astro/_astro/<file>). The permaweb build hook rewrites
+  // those URLs; this is the guard that the rewrite did not miss one.
+  const assetsDir = path.join(dist, "_astro");
+  if (fs.existsSync(assetsDir)) {
+    const css = fs.readdirSync(assetsDir).filter((f) => f.endsWith(".css"));
+    const nested = css.filter((f) => /\.\/_astro\//.test(fs.readFileSync(path.join(assetsDir, f), "utf8")));
+    if (nested.length) fail(`dist/_astro CSS has nested ./_astro/ URLs (${nested.join(", ")}); rewrite them to ./`);
+    ok(`${css.length} CSS asset(s): no nested ./_astro/ URLs`);
+  }
   return pages;
 }
 
