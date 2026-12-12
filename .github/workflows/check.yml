@@ -65,7 +65,23 @@ jobs:
             node tools/pw.mjs feature add "$name" --kind "$kind" ${where:+--on-index}
           done
           node tools/pw.mjs new-app
+          if [ "$SHAPE" != backend ]; then
+            # The self-hosted font route (permaweb-frontend, "Fonts").
+            mkdir -p src/styles/fonts
+            head -c 8192 /dev/urandom > src/styles/fonts/ci-latin-wght-normal.woff2
+            printf '@font-face { font-family: "CI"; src: url("./fonts/ci-latin-wght-normal.woff2") format("woff2"); font-display: swap; }\n' >> src/styles/global.css
+          fi
           node tools/pw.mjs check shell
+          if [ "$SHAPE" != backend ]; then
+            # The font URL resolves from wherever its stylesheet landed (inlined in a page or in _astro/).
+            node -e '
+              const fs = require("fs"), path = require("path");
+              const files = [...fs.readdirSync("dist").filter((f) => f.endsWith(".html")).map((f) => "dist/" + f),
+                ...fs.readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => "dist/_astro/" + f)];
+              const hits = files.flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/url\(["\x27]?([^)"\x27]*ci-latin-wght-normal[^)"\x27]*)/g)].map((m) => path.join(path.dirname(f), m[1])));
+              if (!hits.length || !hits.every((p) => fs.existsSync(p))) { console.error("font URL does not resolve:", hits); process.exit(1); }
+              console.log("font resolves:", [...new Set(hits)].join(", "));'
+          fi
           for f in $FEATURES; do
             n="${f%%:*}"
             node tools/pw.mjs new-feature "$n" --process

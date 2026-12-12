@@ -80,9 +80,22 @@ issue (`hedgehog-permaweb-loop`).
 
 ## Fonts
 
-System font stack by default. Otherwise one `@fontsource-variable/*`
-font, latin subset, `font-display: swap`. Never Google Fonts or any font
-CDN.
+System font stack by default. Otherwise one variable font, self-hosted
+in the `shell` layer; never Google Fonts or any font CDN, and no new
+dependency (`package.json` is tool-owned).
+
+1. Take the woff2 from its Fontsource package without installing it:
+   `npm pack @fontsource-variable/<name>` in a temporary folder, then
+   unpack it and copy the latin file
+   (`files/<name>-latin-wght-normal.woff2`) and its `LICENSE` into
+   `src/styles/fonts/`.
+2. Declare it in `src/styles/global.css`:
+   `@font-face { font-family: "<Name>"; src: url("./fonts/<file>.woff2")
+   format("woff2"); font-weight: 100 900; font-display: swap; }`, then
+   put `"<Name>"` first in the font stack.
+
+The build hashes the file into `_astro/`, and `check shell` fails if a
+built stylesheet points at a path that won't resolve.
 
 ## Library picks
 
