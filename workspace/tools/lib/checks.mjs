@@ -7,7 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { bundle, definitions } from "./bundle.mjs";
 import { llms } from "./llms.mjs";
-import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
+import { at, creditText, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
 import { target } from "./target.mjs";
 
 export class CheckError extends Error {}
@@ -198,7 +198,7 @@ const layers = {
       const credit = index.match(/<(\w+)\b[^>]*\bdata-credit\b[^>]*>([\s\S]*?)<\/\1>/);
       if (app.credit === false && credit) fail('app.json has "credit": false, but index.html still renders the credit (data-credit): remove <Credit /> or the element');
       if (credit && /<(img|script|iframe|picture|object|embed|link)\b/i.test(credit[2])) fail("the credit makes no request and runs no script: text and inline SVG only (skills/permaweb-frontend, \"The credit\")");
-      if (credit) ok(`credit: "${credit[2].replace(/<[^>]+>/g, "").trim()}" (node tools/pw.mjs credit off removes it)`);
+      if (credit) ok(`credit: "${creditText(app)}" (node tools/pw.mjs credit off removes it)`);
     } else {
       fs.mkdirSync(at("dist"), { recursive: true });
       fs.writeFileSync(at("dist/llms.txt"), llms(target("local")));

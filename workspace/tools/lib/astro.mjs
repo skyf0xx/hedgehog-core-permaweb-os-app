@@ -88,7 +88,9 @@ export function permaweb() {
           const src = fs.readFileSync(path.join(root, f), "utf8");
           if (/(?:src|href)="\/_astro\//.test(src) || /"\/_astro\//.test(src)) throw new Error(`${f} has an absolute /_astro/ path; asset URLs must be relative`);
         }
-        const attr = (page, re) => page.match(re)?.[1]?.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">") ?? "";
+        // One pass, so "&amp;quot;" decodes to "&quot;" and not on to a quote.
+        const entities = { amp: "&", quot: '"', "#39": "'", lt: "<", gt: ">" };
+        const attr = (page, re) => page.match(re)?.[1]?.replace(/&(amp|quot|#39|lt|gt);/g, (_, k) => entities[k]) ?? "";
         const pages = html
           .filter((f) => f !== "404.html")
           .sort((a, b) => (a === "index.html" ? -1 : b === "index.html" ? 1 : a.localeCompare(b)))
