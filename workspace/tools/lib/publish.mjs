@@ -83,6 +83,9 @@ async function postTx(tx) {
   while (!uploader.isComplete) await uploader.uploadChunk();
 }
 
+// Approval rounds uploadAll needs for these files: one for the free ones, one for the paid.
+export const rounds = (files) => (files.some((f) => f.free) ? 1 : 0) + (files.some((f) => !f.free) ? 1 : 0);
+
 // Signs (one wallet click per batch) and uploads. list: [{ bytes, tags }].
 // Returns ids in order. dry: sign only.
 export async function uploadAll(gleam, list, { dry = false, log = console.error } = {}) {
@@ -117,6 +120,7 @@ export async function publishDir(gleam, dir, { index = "index.html", fallback, d
   if (!p.files.some((f) => f.file === index)) throw new Error(`${index} is not in ${dir}`);
   if (p.nested.length) throw new Error(`nested pages are served as empty responses on arweave.net: ${p.nested.join(", ")}`);
   log(`Signing ${p.files.length} file(s), ${p.total} bytes stored. Approve in the Gleam page.`);
+  gleam.step = `the site's ${p.files.length} files`;
   const ids = await uploadAll(gleam, p.files, { dry, log });
   const paths = {};
   p.files.forEach((f, i) => (paths[f.file] = { id: ids[i] }));
@@ -126,6 +130,7 @@ export async function publishDir(gleam, dir, { index = "index.html", fallback, d
   }
   const manifest = { manifest: "arweave/paths", version: "0.2.0", index: { path: index }, ...(fallback && paths[fallback] ? { fallback: { id: paths[fallback].id } } : {}), paths };
   log("Signing the manifest.");
+  gleam.step = "the site's manifest (its table of contents)";
   const [id] = await uploadAll(gleam, [{ bytes: Buffer.from(JSON.stringify(manifest)), tags: [{ name: "Content-Type", value: "application/x.arweave-manifest+json" }, { name: "Type", value: "manifest" }] }], { dry, log });
   return { id, files: p.files.length, stored: p.total };
 }

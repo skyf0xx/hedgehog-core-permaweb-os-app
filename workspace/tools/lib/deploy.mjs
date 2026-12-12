@@ -17,11 +17,13 @@ import { startGleamSession } from "./gleam-sign.mjs";
 import { llms } from "./llms.mjs";
 import { at, hasFrontend, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
 import { client } from "./process-client.mjs";
-import { publishDir, publishFile, record, sandbox, arweave } from "./publish.mjs";
+import { plan, publishDir, publishFile, record, rounds, sandbox, arweave } from "./publish.mjs";
 import { ARWEAVE, readBase, target } from "./target.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ar = (w) => arweave.ar.winstonToAr(String(w));
+// The site's file rounds plus its manifest's, from whatever dist/ holds now.
+const siteRounds = () => (fs.existsSync(at("dist/index.html")) ? rounds(plan(at("dist")).files) || 1 : 1) + 1;
 
 // Runs the bundle on arweave.net without uploading it: the code is the body
 // of a POST to ~lua@5.3a, on a fresh state. Proves it loads and runs on the
@@ -85,34 +87,43 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
     }
     await remoteCheck(b.code, { log });
     if (processChanged) {
-      steps.push({ what: `Upload the process code (${b.code.length} bytes) as an L1 transaction`, fee: await price(b.code.length), time: "mined in about 2 min" });
-      steps.push({ what: "Create the process (owner: the signing wallet)", fee: await price(0), time: "mined in about 2 min; reads answer 425 for about 20 min" });
+      steps.push({ what: `Upload the process code (${b.code.length} bytes) as an L1 transaction`, fee: await price(b.code.length), time: "mined in about 2 min", approvals: 1 });
+      steps.push({ what: "Create the process (owner: the signing wallet)", fee: await price(0), time: "mined in about 2 min; reads answer 425 for about 20 min", approvals: 1 });
     }
   }
   if (hasFrontend(app)) {
-    if (fs.existsSync(at("og/og.png"))) steps.push({ what: "Publish the share image og/og.png", fee: 0n, time: "about 10 s" });
-    steps.push({ what: "Publish the front end (built for arweave.net) and its manifest", fee: 0n, time: "files in about 10 s; routes in 15 s to 2 min" });
-    if (hasProcess(app) && d.frontend && !processChanged) steps.push({ what: "SetFrontend: point older builds at this one", fee: await price(0), time: "optimistic in about 10 s; confirmed in about 20 min" });
+    if (fs.existsSync(at("og/og.png"))) steps.push({ what: "Publish the share image og/og.png", fee: 0n, time: "about 10 s", approvals: 1 });
+    steps.push({ what: "Publish the front end (built for arweave.net) and its manifest", fee: 0n, time: "files in about 10 s; routes in 15 s to 2 min", approvals: siteRounds() });
+    if (hasProcess(app) && d.frontend && !processChanged) steps.push({ what: "SetFrontend: point older builds at this one", fee: await price(0), time: "optimistic in about 10 s; confirmed in about 20 min", approvals: 1 });
   } else {
-    steps.push({ what: "Publish llms.txt (the process's reads and tags)", fee: 0n, time: "about 10 s" });
+    steps.push({ what: "Publish llms.txt (the process's reads and tags)", fee: 0n, time: "about 10 s", approvals: 1 });
   }
   const total = steps.reduce((n, s) => n + s.fee, 0n);
+  const approvals = steps.reduce((n, s) => n + s.approvals, 0);
   log(`\nDeploy plan for ${app.name} (${app.shape}):`);
   steps.forEach((s, i) => log(`  ${i + 1}. ${s.what}: ${s.fee ? `about ${ar(s.fee)} AR` : "free"}; ${s.time}`));
-  log(`  Total: about ${ar(total)} AR. Everything published is permanent and public.${dry ? " DRY: signs, posts nothing." : ""}`);
-  if (planOnly) return { steps };
+  log(`  Total: about ${ar(total)} AR, ${approvals} approval${approvals === 1 ? "" : "s"} in Gleam. Everything published is permanent and public.${dry ? " DRY: signs, posts nothing." : ""}`);
+  if (planOnly) return { steps, approvals };
 
-  const gleam = await startGleamSession({ expect: process.env.GLEAM_ADDRESS, open: !process.env.NO_OPEN, label: app.name });
-  log(`\nSigning page: ${gleam.url}\nOpen it in the browser that has Gleam; each step below asks for one approval there.`);
+  const gleam = await startGleamSession({
+    expect: process.env.GLEAM_ADDRESS,
+    open: !process.env.NO_OPEN,
+    label: `Deploy ${app.name}`,
+    after: "The deploy finishes on its own and prints your links in your console.",
+    total: approvals,
+  });
+  log(`\nSigning page: ${gleam.url}\nOpen it in the browser that has Gleam. This deploy needs ${approvals} approval${approvals === 1 ? "" : "s"} there: keep the page open until it says all are done.`);
   const out = { ...d };
   try {
     if (hasProcess(app) && processChanged) {
       const t0 = { node: ARWEAVE, pid: null, module: null, dev: false };
       const c = client(t0);
       log("\n[process] Sign the code upload.");
+      gleam.step = "the process code";
       const mod = await c.upload(b.code, app.name, gleam);
       log(`  module ${mod.id} (${mod.fee} AR)${mod.posted ? "" : " not posted (dry)"}`);
       log("[process] Sign the process.");
+      gleam.step = "the new process";
       const proc = await c.spawn(mod.id, app.name, gleam);
       log(`  process ${proc.id} (${proc.fee} AR)`);
       if (d.process) out.history = [...(d.history ?? []), { ...d.process, replacedAt: new Date().toISOString() }];
@@ -124,16 +135,20 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
     if (hasFrontend(app)) {
       if (fs.existsSync(at("og/og.png"))) {
         log("\n[front end] Sign the share image.");
+        gleam.step = "the share image";
         out.og = { id: await publishFile(gleam, at("og/og.png"), { dry }) };
         process.env.PW_OG_IMAGE_ID = out.og.id;
       } else if (out.og?.id) process.env.PW_OG_IMAGE_ID = out.og.id;
       log("\n[front end] Building for arweave.net…");
+      const estimate = steps.find((s) => s.what.startsWith("Publish the front end")).approvals;
       build("arweave");
+      gleam.total += siteRounds() - estimate;
       const site = await publishDir(gleam, at("dist"), { fallback: "404.html", dry, log: (m) => log(`[front end] ${m}`) });
       const prev = out.frontend;
       out.frontend = { id: site.id, url: `${ARWEAVE}/${site.id}`, sandbox: `${sandbox(site.id)}/`, files: site.files, stored: site.stored, pid: out.process?.pid ?? null, at: new Date().toISOString() };
       if (hasProcess(app) && prev && prev.pid === out.process.pid) {
         log("\n[process] Sign SetFrontend, so older builds link to this one.");
+        gleam.step = "the SetFrontend message (older builds link to this one)";
         const t = target("arweave");
         const r = await client(t).send("SetFrontend", { Id: site.id }, { gleam });
         log(`  message ${r.id} (${r.fee} AR)`);
@@ -142,6 +157,7 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
       const t = target("arweave");
       fs.mkdirSync(at("dist"), { recursive: true });
       fs.writeFileSync(at("dist/llms.txt"), llms(t));
+      gleam.step = "llms.txt";
       out.llms = { id: await publishFile(gleam, at("dist/llms.txt"), { dry }) };
     }
   } finally {

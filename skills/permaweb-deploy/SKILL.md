@@ -89,11 +89,16 @@ Only when the user asks. Never as a layer, never as a guess.
    `GLEAM_ADDRESS=<address>` to make the CLI refuse any other wallet.
 4. **Run** `node tools/pw.mjs deploy` in the background. It prints a
    signing page URL (`http://127.0.0.1:<port>/<token>/`) and opens it.
-   Give the user that link: each step asks for one approval there (the
-   code upload, the process, the share image, the files, the manifest,
-   SetFrontend), showing the decoded tags, fee and size. Never try to
-   sign on their behalf. `DRY=1` or `--dry` signs everything and posts
-   nothing.
+   Give the user that link, and tell them how many approvals the plan's
+   total line names and to keep the page open until it says all are
+   done: closing it between approvals stops the deploy partway. Each
+   approval (the code upload, the process, the share image, the files,
+   the manifest, SetFrontend) shows its decoded tags, fee and size.
+   Watch the deploy's output for each `Approval <k> of <n>: waiting for
+   you to sign …` line (a background watcher on its output, not a
+   check after it ends) and tell the user at each one that approval k
+   of n is ready in the page. Never try to sign on their behalf.
+   `DRY=1` or `--dry` signs everything and posts nothing.
 5. **When it finishes**, it waits for the site to resolve and prints the
    links. Give the user:
    - **Open**: the sandbox URL (`https://<base32>.arweave.net/<id>/`),

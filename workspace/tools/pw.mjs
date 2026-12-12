@@ -229,7 +229,7 @@ async function processCommand(cmd) {
     if (as && !DEV_IDENTITIES[as]) throw new Error(`--as: ${Object.keys(DEV_IDENTITIES).join(", ")}`);
     return print(await c.send(name, pairs(kv), { as: as ?? "alice" }));
   }
-  const gleam = await startGleamSession({ expect: process.env.GLEAM_ADDRESS, open: !process.env.NO_OPEN, label: `${name} message` });
+  const gleam = await startGleamSession({ expect: process.env.GLEAM_ADDRESS, open: !process.env.NO_OPEN, label: `Send ${name}`, after: "The message posts on its own.", total: 1 });
   try {
     const r = await c.send(name, pairs(kv), { gleam });
     print(r);
