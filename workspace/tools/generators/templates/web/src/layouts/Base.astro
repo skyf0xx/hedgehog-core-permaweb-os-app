@@ -43,7 +43,10 @@ const og = OG_IMAGE_ID ? sandbox(OG_IMAGE_ID) : null;
   const base = document.createElement("base");
   base.href = isId ? `/${seg}/` : "/";
   document.head.appendChild(base);
-  if ("serviceWorker" in navigator && /^[a-z2-7]{52}\.arweave\.net$/.test(location.hostname)) navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  // Every host the app is served from has its own origin: a version link
+  // (<base32(manifest)>), the stable link (<base32(reference)>), the share link
+  // (<offset><unit>) and a linked name. Not arweave.net itself: redirected above.
+  if ("serviceWorker" in navigator && /^[a-z0-9-]+\.arweave\.net$/.test(location.hostname)) navigator.serviceWorker.register("/sw.js", { scope: "/" });
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">

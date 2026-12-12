@@ -9,7 +9,7 @@ pluralizes: false
 layers:
   - id: shell
     once: true
-    scope: ["astro.config.mjs", "process/app.lua", "process/test/app.test.js", "src/layouts/**", "src/pages/index.astro", "src/pages/404.astro", "src/styles/**", "src/lib/**", "src/components/**", "public/**", "og/**"]
+    scope: ["astro.config.mjs", "process/app.lua", "process/test/app.test.js", "src/layouts/**", "src/pages/index.astro", "src/pages/404.astro", "src/styles/**", "src/lib/**", "src/components/**", "public/**", "og/**", "llms.md"]
     scaffold: "node tools/pw.mjs new-app"
     verify: "node tools/pw.mjs check shell"
     commit: "feat: app shell"
@@ -23,7 +23,7 @@ layers:
 
   - id: ui
     depends_on: process
-    scope: ["src/features/{module}/**", "src/pages/{module}.astro"]
+    scope: ["src/features/{module}/**", "src/pages/{module}.astro", "llms.md"]
     scaffold: "node tools/pw.mjs new-feature {module} --ui"
     verify: "node tools/pw.mjs check ui {module}"
     commit: "feat({module}): ui"
@@ -32,7 +32,7 @@ layers:
     depends_on: ui
     once: true
     exclusive: true
-    scope: ["process/**", "src/**", "public/**", "og/**", "astro.config.mjs"]
+    scope: ["process/**", "src/**", "public/**", "og/**", "astro.config.mjs", "llms.md"]
     scaffold: "node tools/pw.mjs link-features"
     verify: "node tools/pw.mjs check ship"
     commit: "chore: ship check"

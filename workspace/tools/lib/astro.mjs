@@ -4,7 +4,9 @@
 //   - injects __PW__ (node, process, module, build id, share image) from the build target
 //   - relative lazy-chunk preload and worker URLs (Vite writes ./_astro/ from inside _astro/)
 //   - relative <Image>/<Picture> URLs (Astro ignores assetsPrefix there)
-//   - llms.txt, the service worker's precache list, a CSP meta tag hashing every inline script
+//   - llms.txt, the service worker's precache list and build id, a CSP meta tag hashing every inline script
+//   - stylesheets inline under Astro's limit, and a preload for each woff2 a page's CSS uses
+//     (arweave.net answers each request in about a second, so every sequential one counts)
 //   - fails on nested pages and absolute /_astro/ paths
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -42,6 +44,7 @@ export function permaweb() {
     hooks: {
       "astro:config:setup": ({ updateConfig }) => {
         updateConfig({
+          build: { inlineStylesheets: "auto" },
           vite: {
             define: {
               __PW__: JSON.stringify({ node: t.node, pid: t.pid, module: t.module, build, dev: t.dev, name: t.app, og: process.env.PW_OG_IMAGE_ID ?? "" }),
@@ -85,11 +88,35 @@ export function permaweb() {
           const src = fs.readFileSync(path.join(root, f), "utf8");
           if (/(?:src|href)="\/_astro\//.test(src) || /"\/_astro\//.test(src)) throw new Error(`${f} has an absolute /_astro/ path; asset URLs must be relative`);
         }
-        fs.writeFileSync(path.join(root, "llms.txt"), llms(t, { build }));
+        const attr = (page, re) => page.match(re)?.[1]?.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">") ?? "";
+        const pages = html
+          .filter((f) => f !== "404.html")
+          .sort((a, b) => (a === "index.html" ? -1 : b === "index.html" ? 1 : a.localeCompare(b)))
+          .map((f) => {
+            const page = fs.readFileSync(path.join(root, f), "utf8");
+            return { path: f === "index.html" ? "./" : `./${f.replace(/\.html$/, "")}`, title: attr(page, /<title>([^<]*)<\/title>/), description: attr(page, /<meta name="description" content="([^"]*)"/) };
+          });
+        fs.writeFileSync(path.join(root, "llms.txt"), llms(t, { build, pages }));
         const sw = path.join(root, "sw.js");
         if (fs.existsSync(sw)) {
           const list = ["./", ...files().filter((f) => f !== "sw.js").map((f) => `./${f}`)];
-          fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace("/* PRECACHE */", list.map((p) => JSON.stringify(p)).join(",")));
+          fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace("/* PRECACHE */", list.map((p) => JSON.stringify(p)).join(",")).replace("/* BUILD */", build));
+        }
+        // Fonts are found only once the CSS has loaded; a preload fetches them alongside it.
+        for (const f of html) {
+          const full = path.join(root, f);
+          const page = fs.readFileSync(full, "utf8");
+          const css = [
+            ...[...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, body]) => ({ body, dir: "" })),
+            ...[...page.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\.\/([^"]+)"/g)]
+              .filter(([, href]) => fs.existsSync(path.join(root, href)))
+              .map(([, href]) => ({ body: fs.readFileSync(path.join(root, href), "utf8"), dir: path.posix.dirname(href) })),
+          ];
+          const fonts = new Set();
+          for (const { body, dir } of css)
+            for (const [, url] of body.matchAll(/url\((?:['"]?)(\.\/[^'")]+\.woff2)(?:['"]?)\)/g)) fonts.add(path.posix.join(dir || ".", url));
+          const tags = [...fonts].filter((u) => !page.includes(`rel="preload" as="font" type="font/woff2" crossorigin href="./${u}"`)).map((u) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="./${u}">`);
+          if (tags.length) fs.writeFileSync(full, page.replace("</head>", `${tags.join("")}</head>`));
         }
         for (const f of html) {
           const full = path.join(root, f);

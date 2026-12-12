@@ -21,6 +21,10 @@ export const KINDS = {
 // Kinds whose UI can render as a section of the landing page instead of a page of its own.
 export const INDEX_KINDS = ["page", "local"];
 
+// The landing page's credit when app.json "credit" is true (src/components/Credit.astro carries the same text).
+export const DEFAULT_CREDIT = "Built and published with Gleam Build Factory";
+export const creditText = (app) => (app.credit === false ? null : typeof app.credit === "string" && app.credit.trim() ? app.credit.trim() : DEFAULT_CREDIT);
+
 export const hasProcess = (app) => app.shape !== "frontend";
 export const hasFrontend = (app) => app.shape !== "backend";
 

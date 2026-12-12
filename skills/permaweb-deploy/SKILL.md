@@ -91,7 +91,10 @@ Only when the user asks. Never as a layer, never as a guess.
    the total in AR, and that everything published is permanent and
    public. When the plan names the signing wallet (`Signed by …`, also
    the "Deploy wallet" line in `CLAUDE.md`), tell the user to unlock that
-   wallet in Gleam. Get a go-ahead on that plan.
+   wallet in Gleam. On a first deploy the plan also names the landing
+   page's credit: relay that line, and run `node tools/pw.mjs credit
+   off` (or `credit "<text>"`) at once if the user asks. Get a go-ahead
+   on that plan.
 3. **Prerequisite**: the Gleam wallet browser extension, unlocked, with
    enough AR for the plan's total (a frontend-only app needs none). If the
    user has no wallet, have them install Gleam

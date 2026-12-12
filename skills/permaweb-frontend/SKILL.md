@@ -30,9 +30,60 @@ hosting rules below; know them so the checks never surprise you.
   `script-src 'self'`, `connect-src` limited to arweave.net. No CDN,
   analytics, font service or third-party script at runtime: bundle
   everything.
-- **No HTTP caching** on arweave.net, so `public/sw.js` (cache-first,
-  precache filled at build, registered on the sandbox origin) makes
-  repeat visits free and offline-capable. Keep it.
+- **No HTTP caching** on arweave.net, and each request takes about a
+  second. `public/sw.js` serves the site from the cache with no request
+  to arweave.net, offline too. Keep it. It registers on every host the
+  app is served from: the version link, the stable link, the share link
+  (`<offset><unit>.arweave.net`) and a linked name. Each build fills its
+  own cache at install (`site-<build>`). On the links that move with each
+  deploy, the browser's background `sw.js` check finds the new build, so
+  one visit after a redeploy shows the previous deploy and the next shows
+  the new one, never a mix of the two.
+- **Few requests in a row on a first visit.** Stylesheets under Astro's
+  4 KB limit are inlined, and the build adds a `rel="preload"` for each
+  woff2 a page's CSS uses, so the font loads alongside the page instead
+  of after its CSS. Don't add a request that only starts after another
+  one finishes (a CSS `@import`, a script that loads a script).
+
+## llms.txt
+
+The build writes `dist/llms.txt`, published with the site, so a user can
+tell an agent "read `<share link>/llms.txt` and follow it". It is the
+app's name and description, then the project's own `llms.md` verbatim
+when there is one, then for a process its reads and writes. Without
+`llms.md`, a frontend app's lists its pages with their titles and
+descriptions.
+
+- Write `llms.md` whenever the site's content is something an agent would
+  act on: instructions, prompts, docs, an API. Put the content itself in
+  Markdown, not a description of the page.
+- Keep it in sync: a `ui` layer that changes that content updates
+  `llms.md` in the same commit.
+- Keep it under 100 KB: above that `llms.txt` publishes on L1 (about
+  0.003 AR), and `check ship` warns.
+
+## The credit
+
+`src/components/Credit.astro` renders a small pill, the five-bar mark
+(inline SVG) and "Built and published with Gleam Build Factory", linking
+to Gleam Build Factory (`https://393345891870k.arweave.net/`), in the
+bottom-right corner of the landing page's last section (centred on
+narrow screens). `app.json`'s `credit` sets it: `true` (the default), a
+string that replaces the text, or `false` to remove it. `node
+tools/pw.mjs credit on|off|"<text>"` writes it. When the user asks to
+change or remove it, do so at once.
+
+Restyle it to suit the page (colours, border, its place within the last
+section's bottom corner), keeping it:
+
+- small and static: it never floats, sticks or animates in;
+- clear of all other content at 390 px and 1280 px wide;
+- at a contrast of at least 4.5:1 against its background;
+- free of scripts and of requests to another origin: text and inline
+  SVG only, with the link to Gleam Build Factory.
+
+`check ship` fails when `"credit": false` and the credit still renders,
+or when it holds an image, script or embed.
 
 ## Size
 

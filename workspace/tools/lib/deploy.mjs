@@ -20,7 +20,7 @@ import { build, check } from "./checks.mjs";
 import { startGleamSession } from "./gleam-sign.mjs";
 import { llms } from "./llms.mjs";
 import { resolveName } from "./names.mjs";
-import { at, hasFrontend, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
+import { at, creditText, hasFrontend, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
 import { client } from "./process-client.mjs";
 import { plan, postItem, publishDir, publishFile, record, rounds, sandbox, arweave } from "./publish.mjs";
 import { createItem, findShort, moveItem, nextTimestamp, record as referenceRecord } from "./reference.mjs";
@@ -147,6 +147,8 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   log(`\nDeploy plan for ${app.name} (${app.shape}):`);
   steps.forEach((s, i) => log(`  ${i + 1}. ${s.what}: ${s.fee ? `about ${ar(s.fee)} AR` : "free"}; ${s.time}`));
   if (ref) log(`  Signed by ${ref.authority} (the stable link's wallet): unlock it in Gleam before deploying.`);
+  if (hasFrontend(app) && !d.frontend && creditText(app) && fs.existsSync(at("src/components/Credit.astro")))
+    log(`  The landing page carries a small "${creditText(app)}" credit, linking to Gleam Build Factory, in its bottom-right corner: say if you want it changed or removed (node tools/pw.mjs credit off).`);
   log(`  Total: about ${ar(total)} AR, ${approvals} approval${approvals === 1 ? "" : "s"} in Gleam. Everything published is permanent and public.${dry ? " DRY: signs, posts nothing." : ""}`);
   const expect = signerFor({ reference: ref, name, signer: process.env.GLEAM_ADDRESS });
   if (planOnly) return { steps, approvals };
