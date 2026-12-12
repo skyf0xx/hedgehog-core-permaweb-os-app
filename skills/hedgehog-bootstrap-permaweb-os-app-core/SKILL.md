@@ -32,7 +32,8 @@ workspace is the same on every project.
    failed, and draft a Hedgehog issue (`hedgehog-permaweb-loop`, "Filing
    issues as you build"). Never patch the project's copy around it.
 6. **Raise the deploy prerequisite now**, in one line: deploying later
-   needs the Gleam wallet browser extension, and a backend or full app
+   needs the Gleam wallet browser extension
+   (`https://gleamwallet.app/download`), and a backend or full app
    needs a small AR balance in it (about 0.003 AR for the first deploy).
    A frontend-only app deploys free. Not needed until the user asks to
    deploy.

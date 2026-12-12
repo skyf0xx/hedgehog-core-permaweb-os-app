@@ -4,10 +4,12 @@
 const ar = (winston) => (Number(winston) / 1e12).toFixed(6);
 export const utc = (d) => (d ? `${new Date(d).toISOString().slice(0, 16).replace("T", " ")} UTC` : "");
 
+// A URL in the text becomes a link (the "get Gleam" link when no wallet is found).
 export function StatusLine({ id, text, tone }) {
+  const parts = typeof text === "string" ? text.split(/(https:\/\/\S+?)(?=[.,;:!?)]*(?:\s|$))/) : [text];
   return (
     <p id={id} className={`status ${tone ?? ""}`} role="status" aria-live="polite">
-      {text}
+      {parts.map((p, i) => (i % 2 ? <a key={i} href={p} target="_blank" rel="noopener">{p}</a> : p))}
     </p>
   );
 }
