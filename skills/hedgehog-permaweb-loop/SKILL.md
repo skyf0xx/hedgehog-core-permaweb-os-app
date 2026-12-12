@@ -63,6 +63,11 @@ Run once per request, before `shell` is claimed.
    <snake_name> --kind <kind> [--title "<Title>"] [--on-index]` per
    feature. `node
    tools/pw.mjs feature list` shows which layers each feature builds.
+   For an app with a front end, tell the user in one line: "Your app
+   carries a small 'Built and published with Gleam Build Factory' credit,
+   linking to Gleam Build Factory, in its bottom-right corner; say if you
+   want it changed or removed."
+   If they do, run `node tools/pw.mjs credit off` (or `credit "<text>"`).
 6. **Add one intent per feature**: `hedgehog intent add --id <name>
    --goal "<what it does for the user>" --outcome "<the handlers, reads
    and page it ends with>"`, then `hedgehog plan` and `hedgehog status`.

@@ -1,15 +1,23 @@
-// llms.txt from app.json and the `---` docs above each handler and read, so
-// agents and other front ends can use the process without reading its code.
+// llms.txt: the header from app.json, then the project's own llms.md verbatim
+// (the content an agent would act on: instructions, prompts, docs), then for a
+// process its reads and writes from the `---` docs above each handler and read,
+// so agents and other front ends can use the app without reading its code.
+// A frontend app without llms.md lists its pages instead.
+import fs from "node:fs";
 import { bundle } from "./bundle.mjs";
-import { hasProcess, loadApp } from "./paths.mjs";
+import { at, hasProcess, loadApp } from "./paths.mjs";
 import { readBase } from "./target.mjs";
 
-export function llms(t, { build = "", site = "" } = {}) {
+// pages: [{ path, title, description }] from the built HTML (tools/lib/astro.mjs).
+export function llms(t, { build = "", site = "", pages = [] } = {}) {
   const app = loadApp();
   const out = [`# ${app.name}`, "", `> ${app.description || app.name}`, ""];
   if (site) out.push(`Site: ${site}`);
+  const own = fs.existsSync(at("llms.md")) ? fs.readFileSync(at("llms.md"), "utf8").trim() : "";
+  if (own) out.push(own, "");
   if (!hasProcess(app)) {
-    out.push("A static site stored on Arweave. It has no process.", "");
+    if (!own && pages.length) out.push("## Pages", "", ...pages.map((p) => `- [${p.title}](${p.path})${p.description ? `: ${p.description}` : ""}`), "");
+    else if (!own) out.push("A static site stored on Arweave. It has no process.", "");
     return out.join("\n");
   }
   const { defs } = bundle({ name: app.name });

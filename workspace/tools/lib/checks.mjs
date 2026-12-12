@@ -7,7 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { bundle, definitions } from "./bundle.mjs";
 import { llms } from "./llms.mjs";
-import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
+import { at, creditText, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
 import { target } from "./target.mjs";
 
 export class CheckError extends Error {}
@@ -93,10 +93,13 @@ function checkDist(app) {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : big.push(path.join(d, e.name))));
   walk(dist);
   const paid = big.filter((f) => (/\.(m?js|css|wasm)$/.test(f) ? brotli(f) : fs.statSync(f).size) > 100_000);
-  for (const f of paid) warn(`${path.relative(ROOT, f)} is over 100 KB stored: it publishes on L1 (about 0.003 AR) instead of free`);
+  for (const f of paid.filter((f) => path.basename(f) !== "llms.txt")) warn(`${path.relative(ROOT, f)} is over 100 KB stored: it publishes on L1 (about 0.003 AR) instead of free`);
   if (!fs.existsSync(path.join(dist, "llms.txt"))) fail("dist/llms.txt missing");
+  const llmsBytes = fs.statSync(path.join(dist, "llms.txt")).size;
+  if (llmsBytes > 100_000) warn(`dist/llms.txt is ${Math.round(llmsBytes / 1000)} KB: over 100 KB it publishes on L1 (about 0.003 AR) instead of free; trim llms.md`);
   const sw = path.join(dist, "sw.js");
   if (fs.existsSync(sw) && fs.readFileSync(sw, "utf8").includes("/* PRECACHE */")) fail("dist/sw.js precache list was not filled");
+  if (fs.existsSync(sw) && fs.readFileSync(sw, "utf8").includes("/* BUILD */")) fail("dist/sw.js build id was not filled");
   // A stylesheet inside _astro/ must never reference ./_astro/ (a nested
   // path that 404s: _astro/_astro/<file>). The permaweb build hook rewrites
   // those URLs; this is the guard that the rewrite did not miss one.
@@ -192,6 +195,10 @@ const layers = {
       const unlinked = names.filter((n) => halves(app, n).ui && !onIndex(app, n) && !new RegExp(`href="(\\./)?${escapeRegExp(n)}(\\.html)?"`).test(index));
       if (unlinked.length) fail(`index.html doesn't link to: ${unlinked.join(", ")} (add them to src/pages/index.astro)`);
       ok("index.html links to every feature page; --on-index features render on it");
+      const credit = index.match(/<(\w+)\b[^>]*\bdata-credit\b[^>]*>([\s\S]*?)<\/\1>/);
+      if (app.credit === false && credit) fail('app.json has "credit": false, but index.html still renders the credit (data-credit): remove <Credit /> or the element');
+      if (credit && /<(img|script|iframe|picture|object|embed|link)\b/i.test(credit[2])) fail("the credit makes no request and runs no script: text and inline SVG only (skills/permaweb-frontend, \"The credit\")");
+      if (credit) ok(`credit: "${creditText(app)}" (node tools/pw.mjs credit off removes it)`);
     } else {
       fs.mkdirSync(at("dist"), { recursive: true });
       fs.writeFileSync(at("dist/llms.txt"), llms(target("local")));

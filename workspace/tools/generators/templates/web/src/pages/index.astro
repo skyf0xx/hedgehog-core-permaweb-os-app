@@ -4,6 +4,7 @@
 // Features added with --on-index render here as sections, in app.json order,
 // from src/features/<name>/Index.astro.
 import Base from "../layouts/Base.astro";
+import Credit from "../components/Credit.astro";
 import app from "../../app.json";
 
 const found = import.meta.glob("../features/*/Index.astro", { eager: true });
@@ -21,4 +22,5 @@ const sections = Object.entries(app.features)
       <!-- feature links: one per feature page -->
     </ul>
   </nav>
+  <Credit />
 </Base>

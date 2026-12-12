@@ -60,6 +60,7 @@ export function newApp({ force = false } = {}) {
     for (const f of ["layouts/Base.astro", "pages/index.astro", "pages/404.astro", "styles/global.css", "lib/site.js", "lib/mounted.js", "lib/ui.jsx", "lib/schema.js"])
       w.copy(`web/src/${f}`, `src/${f}`);
     w.copy("web/public/sw.js", "public/sw.js");
+    w.copy("web/src/components/Credit.astro", "src/components/Credit.astro");
     w.copy("web/public/favicon.svg", "public/favicon.svg");
     if (hasProcess(app)) {
       for (const f of ["aolua.js", "net.js", "query.js", "wallet.js", "process.js", "write.js", "snapshot.js"]) w.copy(`web/src/lib/${f}`, `src/lib/${f}`);

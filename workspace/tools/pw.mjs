@@ -8,7 +8,7 @@ import { deploy, links, remoteCheck } from "./lib/deploy.mjs";
 import { resolveName } from "./lib/names.mjs";
 import { startGleamSession } from "./lib/gleam-sign.mjs";
 import { llms } from "./lib/llms.mjs";
-import { FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
+import { DEFAULT_CREDIT, FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
 import { client } from "./lib/process-client.mjs";
 import { DEV_IDENTITIES, target } from "./lib/target.mjs";
 import { linkFeatures, newApp, newFeature } from "./generators/generate.mjs";
@@ -21,6 +21,7 @@ Planning (writes app.json; run at intake)
       --on-index: a page or local feature renders as a section of the landing page, with no page of its own
       kinds:${Object.entries(KINDS).map(([k, v]) => `\n        ${k.padEnd(8)} ${v.about}`).join("")}
   feature list
+  credit on | off | "<text>"      the landing page's small credit (default: "${DEFAULT_CREDIT}")
 
 Setup
   doctor                          Node, installed packages and local Lua
@@ -77,8 +78,16 @@ async function main() {
       const shape = flag("shape"), name = flag("name"), description = flag("description");
       if (!SHAPES.includes(shape) || typeof name !== "string") throw new Error("usage: pw app --shape frontend|backend|full --name <name> [--description <text>]");
       const prev = loadApp({ required: false });
-      saveApp({ name, description: typeof description === "string" ? description : prev?.description ?? "", shape, features: prev?.features ?? {} });
+      saveApp({ name, description: typeof description === "string" ? description : prev?.description ?? "", shape, credit: prev?.credit ?? true, features: prev?.features ?? {} });
       return console.log(`app.json: ${name} (${shape})`);
+    }
+    case "credit": {
+      const app = loadApp();
+      const v = rest.join(" ").trim();
+      if (!v) return console.log(`credit: ${app.credit === false ? "off" : typeof app.credit === "string" ? `"${app.credit}"` : `on ("${DEFAULT_CREDIT}")`}`);
+      app.credit = v === "on" ? true : v === "off" ? false : v;
+      saveApp(app);
+      return console.log(`app.json credit: ${v === "off" ? "off: the landing page shows no credit" : `"${v === "on" ? DEFAULT_CREDIT : v}"`}. Rebuild to see it.`);
     }
     case "feature": {
       const app = loadApp();
