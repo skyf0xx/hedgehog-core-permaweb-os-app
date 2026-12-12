@@ -8,10 +8,15 @@
 // sign; the key never leaves the wallet.
 //
 //   import { startGleamSession } from "./gleam-sign.mjs";
-//   const gleam = await startGleamSession({ expect: "<address>" });   // prints the URL
+//   const gleam = await startGleamSession({ expect: "<address>", total: 2 });   // prints the URL
+//   gleam.step = "the share image";                                   // names the next round
 //   const signedTx = await gleam.signTx(unsignedTx);                  // L1 transaction
 //   const items = await gleam.signItems([{ data, tags }, ...]);       // ANS-104, one click
 //   gleam.close();
+//
+// `total` is how many rounds the page counts down ("Approval 2 of 3"); after the
+// last one the page tells the user it can be closed. Set `gleam.total` again if
+// the count changes mid-session.
 //
 // Unsigned L1 transactions are made with `arweave.createTransaction(attrs, "use_wallet")`
 // so that Gleam fills in the owner.
@@ -34,10 +39,13 @@ const b64 = (u8) => Buffer.from(u8).toString("base64");
 const PAGE = fs.readFileSync(new URL("./gleam-sign.html", import.meta.url), "utf8");
 const ARWEAVE_JS = () => fs.readFileSync(require.resolve("arweave/bundles/web.bundle.min.js"));
 
-export async function startGleamSession({ expect, label = "your app", open = false, timeoutMs = 15 * 60_000 } = {}) {
+export async function startGleamSession({ expect, label = "Sign with Gleam", after = "The rest finishes on its own.", total = null, open = false, timeoutMs = 15 * 60_000 } = {}) {
   const token = crypto.randomBytes(16).toString("hex");
-  let round = null; // { id, jobs, resolve, reject, expect }
+  let round = null; // { id, k, step, jobs, resolve, reject }
   let nextId = 1;
+  let signed = 0;
+  let failed = null;
+  let step = null;
   let address = null;
   let port;
 
@@ -53,7 +61,7 @@ export async function startGleamSession({ expect, label = "your app", open = fal
       res.setHeader("cache-control", "no-store");
       if (req.method === "GET" && sub === "/") {
         res.setHeader("content-type", "text/html; charset=utf-8");
-        return res.end(PAGE.replace("__LABEL__", label).replace("__EXPECT__", expect ?? ""));
+        return res.end(PAGE.replaceAll("__LABEL__", label).replace("__EXPECT__", expect ?? "").replace("__AFTER__", after));
       }
       if (req.method === "GET" && sub === "/arweave.js") {
         res.setHeader("content-type", "text/javascript");
@@ -61,7 +69,7 @@ export async function startGleamSession({ expect, label = "your app", open = fal
       }
       if (req.method === "GET" && sub === "/round") {
         res.setHeader("content-type", "application/json");
-        return res.end(JSON.stringify(round ? { id: round.id, jobs: round.jobs.map((j) => j.wire) } : { id: null }));
+        return res.end(JSON.stringify(round ? { id: round.id, k: round.k, step: round.step, total, signed, jobs: round.jobs.map((j) => j.wire) } : { id: null, total, signed, error: failed }));
       }
       if (req.method === "POST" && (sub === "/result" || sub === "/error")) {
         let body = "";
@@ -71,6 +79,7 @@ export async function startGleamSession({ expect, label = "your app", open = fal
         const r = round;
         if (sub === "/error") {
           round = null;
+          failed = msg.message;
           r.reject(new Error(`Gleam: ${msg.message}`));
           return res.writeHead(204).end();
         }
@@ -78,6 +87,7 @@ export async function startGleamSession({ expect, label = "your app", open = fal
           if (expect && msg.address !== expect) throw new Error(`signed by ${msg.address}, expected ${expect}`);
           const out = await Promise.all(r.jobs.map((j, i) => j.check(msg.results[i], msg.address)));
           address = msg.address;
+          signed = r.k;
           round = null;
           r.resolve(out);
           return res.writeHead(204).end();
@@ -100,14 +110,19 @@ export async function startGleamSession({ expect, label = "your app", open = fal
 
   function run(jobs, what) {
     if (round) throw new Error("a signing round is already open");
-    console.error(`Waiting for you to sign ${what} in the page: ${url}`);
+    const k = signed + 1;
+    const of = total ? ` of ${total}` : "";
+    console.error(`Approval ${k}${of}: waiting for you to sign ${step ?? what} (${what}) in the page: ${url}`);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         round = null;
+        failed = `nobody approved it within ${Math.round(timeoutMs / 60_000)} minutes`;
         reject(new Error("timed out waiting for Gleam"));
       }, timeoutMs);
       round = {
         id: nextId++,
+        k,
+        step,
         jobs,
         resolve: (v) => (clearTimeout(timer), resolve(v)),
         reject: (e) => (clearTimeout(timer), reject(e)),
@@ -119,6 +134,15 @@ export async function startGleamSession({ expect, label = "your app", open = fal
     url,
     get address() {
       return address;
+    },
+    get total() {
+      return total;
+    },
+    set total(n) {
+      total = n;
+    },
+    set step(s) {
+      step = s;
     },
 
     // Sign unsigned L1 transactions in one round (one click). Returns signed
