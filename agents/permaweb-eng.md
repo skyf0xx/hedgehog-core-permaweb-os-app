@@ -69,7 +69,9 @@ stop it (`astro dev stop`, then the devnode process) before reporting.
 - Build one layer per packet, inside ALLOWED SCOPE. A needed change
   elsewhere is a Correction Protocol case for the orchestrating session.
 - Never edit `tools/`, `core.yaml`, `package.json` or the lockfile. A
-  change the tools need is an `ISSUES:` line, not an edit.
+  change the tools need is an `ISSUES:` line, not an edit. A font is a
+  self-hosted file, not a dependency (`permaweb-frontend`, references,
+  "Fonts").
 - Write the tests the verify command runs. A verify that passes because
   nothing is tested certifies nothing. Never weaken a check.
 - Read INHERITED DEBT first. Declare your own with `hedgehog debt add
