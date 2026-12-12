@@ -1,6 +1,6 @@
 ---
 name: permaweb-update
-description: Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation). Checks whether HyperBEAM and arweave.net have lifted a limit this core designs around, confirms it live, and raises the change as a Hedgehog issue.
+description: Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation, creating a new Permaweb Name). Checks whether HyperBEAM and arweave.net have lifted a limit this core designs around, confirms it live, and raises the change as a Hedgehog issue.
 ---
 
 # Permaweb update check
@@ -14,6 +14,9 @@ say nothing about arweave.net: don't check them.
 ```sh
 for pr in 1101 1144 857; do gh pr view $pr -R permaweb/HyperBEAM --json number,title,state,mergedAt; done
 gh pr list -R permaweb/HyperBEAM --state all --search "arweave-scheduler OR push OR timestamp OR confirmation" --limit 20
+gh pr list -R permaweb/HyperBEAM --state all --search "name-token OR namespace OR name registry" --limit 20
+gh api repos/permaweb/HyperBEAM/branches --paginate --jq '.[].name' | grep -i 'name-token'
+curl -s -H 'accept: application/json' https://arweave.net/~meta@1.0/info/name-resolvers
 ```
 
 | Signal | Baseline (this core's release) | When it flips |
@@ -21,6 +24,8 @@ gh pr list -R permaweb/HyperBEAM --state all --search "arweave-scheduler OR push
 | PR #1101, push between arweave-scheduler processes | open | Process-to-process messages may work |
 | PR #1144, block timestamps | open | Assignments may carry a time |
 | PR #857, scheduling from the mempool | closed | Reopened or a successor: faster confirmation |
+| `name-token` PRs and branches, a namespace or registry change | six branches (`feat/name-token`, `impr/name-token`, …), no PR titled for names | A PR or merge: new Permaweb Names may become possible to create |
+| The last entry of `~meta@1.0/info/name-resolvers` (free) | `fQXYPE9MAcfI1wV2CwJ3sJIhgT9btBOlYFOKFDGhAs0~manifest@1.0` | A different namespace or a registry device: check how names are created now |
 
 A new PR can replace any of these; read the list for successors. **A
 merged PR is not enough**: arweave.net must run it. Confirm live before
@@ -56,4 +61,6 @@ probe and its cost, and ask first.
   `skyf0xx/hedgehog-core-permaweb-os-app`) to update this core: the "Not
   possible today" list in `hedgehog-permaweb-loop`, the node rules in
   `permaweb-process`, the v0.1 limits in `CLAUDE.core.md`, the timings in
-  `permaweb-deploy`, and this skill's baselines.
+  `permaweb-deploy`, and this skill's baselines. A name-creation change
+  also touches `permaweb-deploy`, "Permaweb Names", and
+  `tools/lib/names.mjs`.

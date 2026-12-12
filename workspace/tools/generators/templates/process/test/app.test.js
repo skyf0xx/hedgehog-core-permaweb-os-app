@@ -15,6 +15,9 @@ describe("app controls", () => {
     expect((await sim.send(ADDR.alice, "SetFrontend", { Id: "f".repeat(43) })).error).toMatch(/only the owner/);
     await sim.send(ADDR.owner, "SetFrontend", { Id: "f".repeat(43) });
     expect((await sim.read("Config")).frontend.id).toBe("f".repeat(43));
+    await sim.send(ADDR.owner, "SetFrontend", { Id: "g".repeat(43), Reference: "r".repeat(43) });
+    expect((await sim.read("Config")).frontend).toMatchObject({ id: "g".repeat(43), reference: "r".repeat(43) });
+    expect((await sim.send(ADDR.owner, "SetFrontend", { Id: "g".repeat(43), Reference: "short" })).error).toMatch(/Reference must be/);
   });
 
   it("pause stops writes until unpaused, and rejections are recorded", async () => {

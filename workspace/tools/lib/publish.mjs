@@ -57,7 +57,7 @@ export function plan(dir) {
   };
 }
 
-async function postItem(item) {
+export async function postItem(item) {
   let last;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {

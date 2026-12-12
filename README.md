@@ -14,6 +14,9 @@ npx @skyf0xx/hedgehog init --permaweb-os-app
 - Runs the whole app locally against a devnode that serves arweave.net's
   HTTP paths.
 - Deploys on approval and signed with the Gleam wallet
+- Gives every app one short link that always serves its latest deploy
+  (`https://<number><unit>.arweave.net/`), and points a Permaweb Name
+  you hold at it
 
 ## Layout
 

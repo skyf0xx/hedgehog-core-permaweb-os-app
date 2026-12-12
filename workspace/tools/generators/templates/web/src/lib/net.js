@@ -30,7 +30,25 @@ export async function txStatus(id, signal) {
   }
 }
 
-// This page's manifest id, from the sandbox host (<base32(id)>.arweave.net) or
+// An id's own origin, <base32(id)>.arweave.net: the link that carries its
+// preview tags and keeps its browser storage.
+export function sandboxUrl(id) {
+  const A = "abcdefghijklmnopqrstuvwxyz234567";
+  const bin = atob(id.replace(/-/g, "+").replace(/_/g, "/"));
+  let bits = 0, val = 0, out = "";
+  for (let i = 0; i < bin.length; i++) {
+    val = (val << 8) | bin.charCodeAt(i);
+    bits += 8;
+    while (bits >= 5) {
+      out += A[(val >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits) out += A[(val << (5 - bits)) & 31];
+  return `https://${out}.arweave.net/`;
+}
+
+// This page's manifest id (or stable link's reference id), from the sandbox host (<base32(id)>.arweave.net) or
 // the /<id>/ path. Null off Arweave (development).
 export function selfId() {
   const m = location.hostname.match(/^([a-z2-7]{52})\.arweave\.net$/);

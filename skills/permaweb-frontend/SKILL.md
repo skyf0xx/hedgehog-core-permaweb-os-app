@@ -97,8 +97,13 @@ failure says whether AR was spent. Rules it relies on you keeping:
 - **One click, one message**: the button is disabled from click until the
   wallet returns. A `Nonce` makes "send again" after a drop safe.
 - Browsing needs no wallet; connect only on a write. The template prefers
-  Gleam (`window.gleam`), then `window.arweaveWallet`; on the devnode, the
-  dev panel's identity signs.
+  Gleam (`window.gleam`), then a wallet the user already has
+  (`window.arweaveWallet`); on the devnode, the dev panel's identity
+  signs. With no wallet, the status line links to Gleam
+  (`gleamwallet.app/download`, or `open.gleamwallet.app/browse` on a
+  phone, which opens the page in the Gleam app). Gleam is the wallet to
+  install: add an install path for another wallet only when the user
+  asks for it.
 
 ## Hydration
 
