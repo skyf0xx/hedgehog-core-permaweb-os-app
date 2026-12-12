@@ -177,8 +177,7 @@ export async function links(d = loadDeploy(), { log = console.log, wait = false 
   if (wait && d.frontend) await waitFor(`${d.frontend.sandbox}`, { log });
   log(`\n${app.name} is live.`);
   if (d.frontend) {
-    log(`  Open:        ${d.frontend.sandbox}`);
-    log(`  Share:       ${d.frontend.url}  (redirects to its own sandbox origin)`);
+    log(`  Open/share:  ${d.frontend.sandbox}`);
     log(`  llms.txt:    ${d.frontend.sandbox}llms.txt`);
   }
   if (d.process) {

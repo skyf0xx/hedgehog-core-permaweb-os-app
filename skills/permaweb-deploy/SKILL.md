@@ -101,10 +101,10 @@ Only when the user asks. Never as a layer, never as a guess.
    `DRY=1` or `--dry` signs everything and posts nothing.
 5. **When it finishes**, it waits for the site to resolve and prints the
    links. Give the user:
-   - **Open**: the sandbox URL (`https://<base32>.arweave.net/<id>/`),
-     the one to test in.
-   - **Share**: `https://arweave.net/<id>`, which redirects to the
-     sandbox origin.
+   - **Open and share**: the sandbox URL
+     (`https://<base32>.arweave.net/<id>/`), the one link to give.
+     `https://arweave.net/<id>` answers only with a redirect and carries
+     no preview tags, so a shared post shows no card: never offer it.
    - **llms.txt**, and for a process its id, its Config and State URLs.
    - For a new process: reads answer 425 for about 20 min, so the app
      says "isn't confirmed yet" until then, and writes work once the
