@@ -11,13 +11,18 @@ App.limits = {}
 -- Pause is the only emergency brake: deployed code can't be patched.
 Open.Pause, Open.Unpause, Open.SetFrontend = true, true, true
 
---- Points every front end at the newest build, so older builds can show "a newer version is available". Owner only.
---- @tags Id (the front end's manifest id)
+--- Points every front end at the newest build, so older builds can show "a newer version is available" and link to the stable link. Owner only.
+--- @tags Id (the front end's manifest id), Reference (optional: the stable link's reference id)
 Handlers.SetFrontend = function(app, msg, ctx)
   if not owner_only(app, ctx) then return reject(app, ctx, "only the owner can set the front end") end
   local id, why = txid(msg.id, "Id")
   if not id then return reject(app, ctx, why) end
-  app.frontend = { id = id, slot = ctx.slot }
+  local ref
+  if msg.reference ~= nil then
+    ref, why = txid(msg.reference, "Reference")
+    if not ref then return reject(app, ctx, why) end
+  end
+  app.frontend = { id = id, reference = ref, slot = ctx.slot }
   return { frontend = id }
 end
 

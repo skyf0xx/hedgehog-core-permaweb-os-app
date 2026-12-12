@@ -5,9 +5,10 @@ import fs from "node:fs";
 import { bundle } from "./lib/bundle.mjs";
 import { check, CheckError } from "./lib/checks.mjs";
 import { deploy, links, remoteCheck } from "./lib/deploy.mjs";
+import { resolveName } from "./lib/names.mjs";
 import { startGleamSession } from "./lib/gleam-sign.mjs";
 import { llms } from "./lib/llms.mjs";
-import { FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, SHAPES } from "./lib/paths.mjs";
+import { FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
 import { client } from "./lib/process-client.mjs";
 import { DEV_IDENTITIES, target } from "./lib/target.mjs";
 import { linkFeatures, newApp, newFeature } from "./generators/generate.mjs";
@@ -43,8 +44,11 @@ Local
 Deploy (signs with the Gleam wallet; the only step that spends AR)
   remote-check                    run the bundle on arweave.net's lua@5.3a, free
   deploy --plan                   what deploy would do and cost; signs nothing
-  deploy [--dry] [--new-process]
-  links                           the live links from deploy.json
+  deploy [--dry] [--new-process] [--new-reference]
+      the front end also creates (first deploy) or moves the stable link; --new-reference starts another one
+  links [--short]                 the live links from deploy.json; --short waits for the stable link's short form
+  name link <name> [--wallet <address>]   move a Permaweb Name you hold to each new version on deploy
+  name unlink
   status
 `;
 
@@ -137,9 +141,30 @@ async function main() {
       return remoteCheck(b.code);
     }
     case "deploy":
-      return deploy({ planOnly: !!flag("plan"), dry: !!flag("dry"), newProcess: !!flag("new-process"), skipCheck: !!flag("skip-check") });
+      return deploy({ planOnly: !!flag("plan"), dry: !!flag("dry") || !!process.env.DRY, newProcess: !!flag("new-process"), newReference: !!flag("new-reference"), skipCheck: !!flag("skip-check") });
     case "links":
-      return links();
+      return links(loadDeploy(), { shortWait: flag("short") ? 60 : 0 });
+    case "name": {
+      const [sub, name] = rest;
+      const d = loadDeploy();
+      if (sub === "unlink") {
+        if (!d.name) return console.log("No name is linked.");
+        const { name: gone, ...keep } = d;
+        saveDeploy(keep);
+        return console.log(`Unlinked ${gone.name}: later deploys leave it pointing where it points now (${gone.target ?? "unchanged"}).`);
+      }
+      if (sub !== "link" || !name) throw new Error("usage: name link <name> [--wallet <address>] | name unlink");
+      if (!hasFrontend(loadApp())) throw new Error("a name serves a front end, and this app has none");
+      const wallet = flag("wallet") ?? process.env.GLEAM_ADDRESS;
+      const n = await resolveName(name, { wallet });
+      if (d.reference && d.reference.authority !== n.holder)
+        throw new Error(`${name} is held by ${n.holder}, but the stable link is moved by ${d.reference.authority}: one wallet signs both, so link a name that wallet holds.`);
+      saveDeploy({ ...d, name: { name, kind: n.kind, id: n.id, holder: n.holder, target: n.value } });
+      console.log(`Linked ${name}.arweave.net (${n.kind} ${n.id}, held by ${n.holder}).`);
+      if (!wallet) console.log(`  Deploys must be signed by ${n.holder}; the signing page refuses any other wallet.`);
+      console.log(`  Every front-end deploy points it at the new version${n.kind === "carrier" ? " with an L1 transaction to its carrier process (deploy --plan shows the fee)" : ", free"}. Commit deploy.json.`);
+      return;
+    }
     case "status": {
       const app = loadApp();
       const d = loadDeploy();

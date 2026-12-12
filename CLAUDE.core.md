@@ -32,8 +32,9 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
   lifecycle, the three tiers of state, hydration, size budgets, games and
   media.
 - **`permaweb-deploy`**: the devnode, the remote check, deploying with
-  the Gleam wallet, costs, how long each step takes, the links to give
-  the user, and redeploys.
+  the Gleam wallet, costs, how long each step takes, the stable link and
+  its short form (the link to give the user), Permaweb Names, and
+  redeploys.
 - **`permaweb-update`**: checks whether arweave.net has lifted a limit
   this core designs around.
 - **`conventional-commits`**: splitting a multi-layer working-tree pass
@@ -69,5 +70,6 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
 Not possible on arweave.net today: process-to-process messages (so no
 tokens, markets or cross-process logic), timestamps (block height is the
 clock, about 2 min a block), confirmation faster than about 20 minutes,
-and real-time multiplayer. `permaweb-update` checks whether any of these
-has changed.
+real-time multiplayer, and creating a new Permaweb Name
+(`<name>.arweave.net`; a name the user already holds can be linked).
+`permaweb-update` checks whether any of these has changed.

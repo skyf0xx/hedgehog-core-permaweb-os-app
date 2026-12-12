@@ -86,6 +86,10 @@ On arweave.net as of this core's release (`permaweb-update` re-checks):
   own wallet. Reads are free.
 - **Small messages**: about 2 KB of tags per message. Larger content is
   its own Arweave upload, and the process stores its id.
+- **No new names**: nobody can create a `<name>.arweave.net` today. A
+  name the user already holds can be linked (`permaweb-deploy`,
+  "Permaweb Names"); otherwise the app's share link is its short link
+  (`https://<number><unit>.arweave.net/`).
 
 ## The generator step
 
