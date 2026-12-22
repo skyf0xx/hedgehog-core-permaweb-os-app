@@ -11,8 +11,8 @@ when the user asks for it.
 
 ## How long things take
 
-Tell the user these times before they wait, and set every wait in a
-command or a poll to match them.
+Tell the user these times before they wait, and size every wait or poll
+to match.
 
 | Step | Typical | Worst seen |
 |---|---|---|
@@ -83,7 +83,7 @@ process layer passes and you want certainty.
 
 ## Deploying
 
-Only when the user asks. Never as a layer, never as a guess.
+Only when the user asks, and never as a layer.
 
 1. **Nothing in flight**: `hedgehog quiesce` exits 0, and `check ship`
    passes.
@@ -107,12 +107,11 @@ Only when the user asks. Never as a layer, never as a guess.
    opens, and the page refuses any other wallet.
 4. **Run** `node tools/pw.mjs deploy` in the background. It prints a
    signing page URL (`http://127.0.0.1:<port>/<token>/`) and opens it.
-   Give the user that link, and tell them how many approvals the plan's
-   total line names and to keep the page open until it says all are
+   Give the user that link, the number of approvals the plan's total line
+   names, and the instruction to keep the page open until it says all are
    done: closing it between approvals stops the deploy partway. Each
-   approval (the code upload, the process, the share image, the files,
-   the manifest, the stable link, a linked name, SetFrontend) shows its
-   decoded tags, fee and size.
+   approval (code upload, process, share image, files, manifest, stable
+   link, linked name, SetFrontend) shows its decoded tags, fee and size.
    Watch the deploy's output with a background watcher (not a check
    after it ends) for two kinds of line, and relay each one at once:
    - `Approval <k> of <n>: waiting for you to sign …`: tell the user
@@ -123,8 +122,7 @@ Only when the user asks. Never as a layer, never as a guess.
      share link stays the same, and give it.
    - `Signing done. …`: signing is over. Tell the user what the line
      says is happening and how long it takes.
-   Never try to sign on their behalf. `DRY=1` or `--dry` signs
-   everything and posts nothing.
+   `DRY=1` or `--dry` signs everything and posts nothing.
 5. **When it finishes**, it has waited until this version and the stable
    link serve the new build, and on a first deploy until the short link
    exists (about 4 min, up to about 20). Give the user one link:
@@ -158,9 +156,8 @@ Only when the user asks. Never as a layer, never as a guess.
    - Deploy wallet: <first 6>…<last 7> (Gleam). Every deploy must be signed by this wallet.
    ```
 
-   Later sessions then have both without reading `deploy.json`; the
-   address is public. When asked for the app's link, give the Share
-   link from there, or from `node tools/pw.mjs links`.
+   Later sessions read both without opening `deploy.json`; the address is
+   public. The Share link answers a request for the app's link.
 7. **Commit** `deploy.json` (and `CLAUDE.md` when step 6 changed it) as
    `chore: deploy`. `deploy.json` records what is live
    and is what later deploys compare against: `frontend` (this version's
@@ -237,9 +234,9 @@ with Gleam and posts it (about 0.000034 AR); `read <Read> --arweave` and
 
 ## Rules
 
-- Sign with Gleam, never with a key file. Never create, read, print or
-  commit a wallet file.
-- Posting is permanent and costs AR: plan first, every time.
+- Sign with Gleam; a wallet file is never created, read, printed or
+  committed.
+- Posting is permanent and costs AR: plan first.
 - A message uses `Assign-To`, never the native `target` field (a new
   wallet fee of about 0.21 AR); the tools do this. The one exception is
   moving a carrier name: the carrier process reads only the native

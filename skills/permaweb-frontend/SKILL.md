@@ -32,7 +32,7 @@ hosting rules below; know them so the checks never surprise you.
   everything.
 - **No HTTP caching** on arweave.net, and each request takes about a
   second. `public/sw.js` serves the site from the cache with no request
-  to arweave.net, offline too. Keep it. It registers on every host the
+  to arweave.net, offline too. It registers on every host the
   app is served from: the version link, the stable link, the share link
   (`<offset><unit>.arweave.net`) and a linked name. Each build fills its
   own cache at install (`site-<build>`). On the links that move with each
@@ -212,10 +212,9 @@ absolute UTC (`utc()`), never relative. No suspense in islands.
 A `page` or `local` feature added with `--on-index` has no page of its
 own. Its `ui` layer writes `src/features/<name>/Index.astro`, a
 `<section data-feature="<name>">` that `src/pages/index.astro` renders in
-`app.json` order; never edit `index.astro` to add it. `check ui` reads that
-section of `dist/index.html` and needs 40 characters of readable text in
-it. `ship` needs no link to it. With no feature pages at all, the index
-shows no link list.
+`app.json` order. `check ui` reads that section of `dist/index.html` and
+needs 40 characters of readable text in it. `ship` needs no link to it.
+With no feature pages at all, the index shows no link list.
 
 **The shell owns the landing hero** (`index.astro`: the headline, the
 description and `.hero-slot`). A feature whose design puts its main
@@ -225,9 +224,10 @@ inside `.hero-slot`, for features marked `index: true`, in `app.json`
 order. `Index.astro` still holds the feature's section. The control lives
 in one of the two, never both. The `shell` layer decides the hero's
 layout (columns on wide screens, stacked at 390 px) from the approved
-design, so the slot's place and size are right before the first feature:
-a `ui` layer fills the slot and never edits `index.astro` or the global
-styles. A hero control's own styles go in its feature folder.
+design, so the slot's place and size are right before the first feature.
+A `ui` layer fills the slot, and a hero control's own styles go in its
+feature folder; `index.astro` and the global styles stay with the shell
+(`ui`'s scope in `core.yaml` excludes them).
 
 ## Frontend-only features
 
@@ -248,10 +248,9 @@ submitted moves (`permaweb-process`).
 
 ## Accessibility
 
-Semantic HTML (`<button>`, `<form>`, `<label>`, headings in order, one
-`<main>`); every control works by keyboard with visible focus; contrast
-4.5:1 including pending rows; errors linked to their field with
-`aria-describedby`; motion inside `prefers-reduced-motion:
+Semantic HTML with one `<main>`, keyboard-operable controls with visible
+focus, 4.5:1 contrast including pending rows, errors linked to their field
+with `aria-describedby`, and motion only inside `prefers-reduced-motion:
 no-preference`.
 
 ## Seeing it

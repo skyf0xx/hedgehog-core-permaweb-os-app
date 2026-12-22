@@ -5,11 +5,8 @@ description: Use for every unit of work on the permaweb-os-app core, from planni
 
 # Hedgehog permaweb loop
 
-The core-specific half of the build loop. The core-neutral half (claim →
-dispatch → verify, debt and decisions, the test-depth and review rule,
-the Friction log, the Correction Protocol, the Stop Condition) is
-`hedgehog-orchestrating`; this skill names those sections rather than
-restating them.
+The core-specific half of the build loop; the core-neutral half is
+`hedgehog-orchestrating`.
 
 `core.yaml` declares `pattern: vertical-slice`: `{module}` is a feature
 name, and each feature is one intent with a `process` → `ui` chain.
@@ -76,15 +73,14 @@ Run once per request, before `shell` is claimed.
    and page it ends with>"`, then `hedgehog plan` and `hedgehog status`.
 7. **Fill root `CLAUDE.md`** (first intake only). Replace
    `{{PROJECT_NAME}}` with the app's name, and the whole
-   `{{PROJECT_SUMMARY ...}}` placeholder, the instructions inside its
-   braces included, with 2 to 4 sentences: what the app is, who it is
-   for, what it does, in the present tense. Then run `hedgehog shed`: it
-   removes the bootstrap-only blocks (the installer's comment block,
-   "First message in a fresh install" and the core's bootstrap line). It
-   refuses until `hedgehog plan` has compiled tasks and the summary is
-   filled. When `plan` could not run yet, run `hedgehog shed` first when
-   Bootstrap closes. After `shed`, `grep -n '{{' CLAUDE.md` prints
-   nothing; any `{{` left is unfinished intake.
+   `{{PROJECT_SUMMARY ...}}` placeholder, its braces' instructions
+   included, with 2 to 4 present-tense sentences on what the app is, who
+   it is for, and what it does. Then run `hedgehog shed`, which strips the
+   bootstrap-only blocks and refuses until `hedgehog plan` has compiled
+   tasks and the summary is filled (`bin/cli.mjs` `shedCommand`). When
+   `plan` cannot run yet, run `shed` as Bootstrap closes. Afterward
+   `grep -n '{{' CLAUDE.md` prints nothing; a remaining `{{` is
+   unfinished intake.
 8. **Commit** `chore(planning): intake` (including `app.json` and
    `CLAUDE.md`), then hand off to `bootstrap` (first intake) or The Loop.
 
@@ -112,8 +108,9 @@ On arweave.net as of this core's release (`permaweb-update` re-checks):
 
 ## The generator step
 
-Every layer starts from a generator, named under LAYER SHAPE in the packet (`core.yaml`'s `scaffold` field).
-After claiming a layer, run that command, then dispatch. The generator
+Every layer starts from a generator, named under LAYER SHAPE in the
+packet (`core.yaml`'s `scaffold` field). After claiming a layer, run it,
+then dispatch. The generator
 writes the feature's kind template into the layer's scope; `permaweb-eng`
 adapts it and never hand-writes what it produces. A generator that
 prints "nothing to generate" means the layer is a no-op (below).
@@ -129,10 +126,7 @@ with no dispatch: nothing in its scope changed, so it closes as a no-op.
 
 The cycle is `hedgehog-orchestrating`'s. For this core:
 
-- **Dispatch every building packet to `permaweb-eng`.** If a dispatch by
-  name reports the agent as not found, as expected right after
-  `init`/`update` installed it this same session, see root CLAUDE.md's
-  "Delegating on this host" note rather than treating it as fatal.
+- **Dispatch every building packet to `permaweb-eng`.**
 - **Before `shell`, name the hero.** When an approved design puts an
   `--on-index` feature's main control in the landing hero, put that in
   the shell packet: the shell lays out `.hero-slot` for it
@@ -168,16 +162,15 @@ raised as Hedgehog issues while the build runs, not batched for
   exist, a generator step done by hand, a pattern the skills lack, a
   better default.
 
-`permaweb-eng` reports candidates under an `ISSUES:` line in its report;
-the orchestrating session drafts them, and adds its own. Product bugs in
-the user's own app are not candidates.
+`permaweb-eng` reports candidates under an `ISSUES:` line; the
+orchestrating session drafts them, and adds its own. Product bugs in the
+user's own app are not candidates.
 
-1. **Draft at once**, when the candidate appears. `filing-issues` owns
-   the mechanics and `pr-writing` the wording. Open the body with a line
-   naming `skyf0xx/hedgehog-core-permaweb-os-app` as the repo the fix
-   lands in, then the file it targets, the defect or gap, a proposed fix,
-   and acceptance criteria. Labels: `bug` and `help wanted` for a defect,
-   `suggestion` for an improvement.
+1. **Draft at once**, when the candidate appears, per `filing-issues` and
+   `pr-writing`. The body names `skyf0xx/hedgehog-core-permaweb-os-app`
+   as the repo the fix lands in, then the file it targets, the defect or
+   gap, a proposed fix, and acceptance criteria. Labels: `bug` and `help
+   wanted` for a defect, `suggestion` for an improvement.
 2. **Check for a duplicate**: `gh issue list --repo skyf0xx/hedgehog
    --state all --search "<key terms>"`. On a match, offer a comment on
    that issue in place of a new one.
@@ -190,8 +183,8 @@ the user's own app are not candidates.
    `hedgehog friction resolve <id> --reason "filed <url>"`, or `--reason
    "declined"`. `tweaker` then has nothing left to re-file.
 
-`tweaker`'s rules for issue creation still apply: never on the project's
-own repo, and approval of one issue is never approval of another.
+`tweaker`'s rules for issue creation apply: approval of one issue is
+not approval of another.
 
 ## Review checklist (the `ship` layer's `reviewer` pass)
 
