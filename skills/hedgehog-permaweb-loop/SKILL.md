@@ -232,4 +232,10 @@ forward, offer `pnpm dev` so the user can try every feature locally as
 each dev identity. Name deploying as one of the ways forward, with what
 `node tools/pw.mjs deploy --plan` says it will cost; deploy only when the
 user asks (`permaweb-deploy`). New scope is a new feature: run Planning
-intake again for it (`pw feature add`, then `hedgehog intent add`).
+intake again for it (`pw feature add`, then `hedgehog intent add`). New
+scope inside a feature that is already built (new behaviour in its
+existing `process/features/<module>.lua` and `src/features/<module>/`
+files) is an extension: `hedgehog intent add --id <new-id> --extends
+<module>`, then `hedgehog plan`. The loop runs that intent's layers
+(`process` before `ui`) against the existing module's scopes, with no new
+feature folder and no question to the user.

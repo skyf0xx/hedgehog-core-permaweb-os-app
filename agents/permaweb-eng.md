@@ -101,5 +101,6 @@ stop it (`astro dev stop`, then the devnode process) before reporting.
 - No wallet, key file or secret in the repo, a page or a log. Never read
   or print a `wallet.json`.
 - Comments follow `code-comment-discipline`.
+- Code structure follows the `code-structure-discipline` skill.
 - Another agent may hold a neighboring feature's task. Never edit,
   revert or reformat outside your scope; report a conflict instead.
