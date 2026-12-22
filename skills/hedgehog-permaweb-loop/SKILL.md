@@ -16,8 +16,10 @@ name, and each feature is one intent with a `process` → `ui` chain.
 `shell` is `once: true` and comes first; `ship` is `once: true` and
 `exclusive: true`, and unlocks when every feature has finished `ui`. It is
 the integration point where the `reviewer` pass lands. For a frontend or
-full app it also makes the share image `og/og.png` (`permaweb-frontend`,
-references, "Icons and share previews"): `check ship` fails without it,
+full app, `shell` writes `favicon.ico`, the apple-touch icon and a
+placeholder share card `og/og.png`; `ship` replaces the placeholder with
+a real image (`permaweb-frontend`, references, "Icons and share
+previews"). `check ship` fails while `og/og.png` is the placeholder,
 because an image added after launch takes a redeploy at a new id.
 
 ## Planning intake

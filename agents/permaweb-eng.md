@@ -39,7 +39,10 @@ exactly what its ALLOWED SCOPE names.
   (name, limits) and the site's index, layout and styles so they say what
   this app is. The landing hero (headline, description, `.hero-slot`) is
   yours: lay it out for any feature control the approved design puts
-  there. Leave the tool-owned plumbing (`src/lib/`, `public/sw.js`,
+  there. `new-app` also writes `public/favicon.ico`,
+  `public/apple-touch-icon.png` and a placeholder share card `og/og.png`,
+  all in the default accent: once the accent is chosen, `node tools/pw.mjs
+  icons --accent <#rrggbb>` redraws them to match. Leave the tool-owned plumbing (`src/lib/`, `public/sw.js`,
   `src/components/`) as generated unless the packet needs a change there.
 - **`process`**: the feature's handlers and reads in
   `process/features/<name>.lua`, each with a `---` doc line and `@tags` or
@@ -52,8 +55,9 @@ exactly what its ALLOWED SCOPE names.
   control in the landing hero is `src/features/<name>/Hero.astro`, never
   an edit to `index.astro`.
 - **`ship`** (once): its generator links every feature page from the
-  index. For a frontend or full app, make the share image `og/og.png`
-  (`permaweb-frontend`, references, "Icons and share previews"). Fix what
+  index. For a frontend or full app, replace the placeholder share image
+  `og/og.png` with a real one (`permaweb-frontend`, references, "Icons and
+  share previews"). Fix what
   `check ship` reports: page weight, CSP, missing text, the share image.
 
 A layer whose half the app doesn't have (a `ui` layer on a backend app, a

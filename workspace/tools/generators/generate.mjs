@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_ACCENT, icoFile, iconPng, initials, isPlaceholder, shareCardPng } from "../lib/png.mjs";
 import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, pascal, rel } from "../lib/paths.mjs";
 
 const T = path.join(path.dirname(fileURLToPath(import.meta.url)), "templates");
@@ -28,6 +29,13 @@ function writer({ force, vars, flags }) {
       fs.writeFileSync(dest, binary ? src : render(src.toString("utf8"), vars, flags));
       written.push(to);
     },
+    bytes(to, buf) {
+      const dest = at(to);
+      if (fs.existsSync(dest) && !force) return skipped.push(to);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, buf);
+      written.push(to);
+    },
     report() {
       for (const f of written) console.log(`  wrote  ${f}`);
       for (const f of skipped) console.log(`  kept   ${f} (exists; --force overwrites)`);
@@ -36,15 +44,26 @@ function writer({ force, vars, flags }) {
   };
 }
 
-const initials = (name) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("") || "A";
-
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// favicon.ico, the apple-touch icon and a placeholder share card from the app's name and description.
+// `check ship` rejects the card until it is replaced.
+function brand(w, app, accent = DEFAULT_ACCENT, { card = true } = {}) {
+  w.bytes("public/favicon.ico", icoFile([16, 32, 48], app.name, accent));
+  w.bytes("public/apple-touch-icon.png", iconPng(180, app.name, accent));
+  if (card) w.bytes("og/og.png", shareCardPng(app.name, app.description ?? "", accent));
+}
+
+// Redraws the icons in another accent. og/og.png is redrawn only while it is still the placeholder.
+export function newIcons({ accent = DEFAULT_ACCENT } = {}) {
+  const app = loadApp();
+  if (!hasFrontend(app)) return console.log("  n/a: no front end");
+  const file = at("og/og.png");
+  const real = fs.existsSync(file) && !isPlaceholder(fs.readFileSync(file));
+  const w = writer({ force: true, vars: {}, flags: {} });
+  brand(w, app, accent, { card: !real });
+  return w.report();
+}
 
 export function newApp({ force = false } = {}) {
   const app = loadApp();
@@ -63,6 +82,7 @@ export function newApp({ force = false } = {}) {
     w.copy("web/src/components/Credit.astro", "src/components/Credit.astro");
     w.copy("web/public/favicon.svg", "public/favicon.svg");
     w.copy("web/src/lib/wallet.js", "src/lib/wallet.js");
+    brand(w, app);
     if (hasProcess(app)) {
       for (const f of ["aolua.js", "net.js", "query.js", "process.js", "write.js", "snapshot.js"]) w.copy(`web/src/lib/${f}`, `src/lib/${f}`);
       for (const f of ["DevPanel.jsx", "NewerVersion.jsx"]) w.copy(`web/src/components/${f}`, `src/components/${f}`);

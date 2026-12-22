@@ -7,6 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { bundle, definitions } from "./bundle.mjs";
 import { llms } from "./llms.mjs";
+import { isPlaceholder } from "./png.mjs";
 import { at, creditText, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
 import { target } from "./target.mjs";
 
@@ -82,6 +83,9 @@ function checkDist(app) {
     if (!/<base|document\.createElement\("base"\)/.test(html)) fail(`dist/${p} lacks the sandbox/base head script (src/layouts/Base.astro)`);
   }
   ok(`${pages.length} page(s): CSP and the head script on each`);
+  for (const f of ["favicon.ico", "apple-touch-icon.png"]) if (!fs.existsSync(path.join(dist, f))) fail(`dist/${f} missing: node tools/pw.mjs new-app writes public/${f}`);
+  const bare = pages.filter((p) => !/rel="apple-touch-icon"/.test(fs.readFileSync(path.join(dist, p), "utf8")) || !/href="favicon\.ico"/.test(fs.readFileSync(path.join(dist, p), "utf8")));
+  if (bare.length) fail(`${bare.join(", ")} lacks the favicon.ico or apple-touch-icon link (src/layouts/Base.astro)`);
   for (const p of pages.filter((p) => p !== "404.html")) {
     const { bytes, files } = firstLoad(path.join(dist, p));
     const kb = (bytes / 1000).toFixed(1);
@@ -126,6 +130,7 @@ const layers = {
     if (hasFrontend(app)) {
       build();
       checkDist(app);
+      checkShareImage(app, { final: false });
     }
   },
 
@@ -209,13 +214,15 @@ const layers = {
 
 // A share image added after launch takes a redeploy at a new id, so the first
 // shared link would carry no preview: ship requires it.
-function checkShareImage(app) {
+// The shell layer writes a placeholder (valid, but rejected here at ship).
+function checkShareImage(app, { final = true } = {}) {
   const file = at("og/og.png");
-  if (!fs.existsSync(file)) fail("og/og.png missing: make a 1200×630 PNG share image that matches the site (skills/permaweb-frontend, references/games-and-media.md, \"Icons and share previews\")");
+  if (!fs.existsSync(file)) fail("og/og.png missing: node tools/pw.mjs new-app writes a placeholder; ship needs a real 1200×630 PNG that matches the site (skills/permaweb-frontend, references/games-and-media.md, \"Icons and share previews\")");
   const png = fs.readFileSync(file);
   if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.toString("latin1", 12, 16) !== "IHDR") fail("og/og.png is not a PNG");
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
   if (w !== 1200 || h !== 630) fail(`og/og.png is ${w}×${h}: share cards expect 1200×630`);
+  if (final && isPlaceholder(png)) fail("og/og.png is still the generated placeholder: replace it with a share image that matches the site (skills/permaweb-frontend, references/games-and-media.md, \"Icons and share previews\")");
   if (png.length > 100_000) warn(`og/og.png is ${Math.round(png.length / 1000)} KB: over 100 KB it publishes on L1 (about 0.003 AR) instead of free; compress it to stay free`);
   ok(`og/og.png: 1200×630, ${Math.round(png.length / 1000)} KB`);
   if (!app.description?.trim()) warn("app.json has no description, so og:description is empty: it is set at planning intake (pw app --description); ask the user for one before deploying");
