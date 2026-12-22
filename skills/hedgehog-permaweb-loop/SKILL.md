@@ -72,8 +72,19 @@ Run once per request, before `shell` is claimed.
 6. **Add one intent per feature**: `hedgehog intent add --id <name>
    --goal "<what it does for the user>" --outcome "<the handlers, reads
    and page it ends with>"`, then `hedgehog plan` and `hedgehog status`.
-7. **Commit** `chore(planning): intake` (including `app.json`), then hand
-   off to `bootstrap` (first intake) or The Loop.
+7. **Fill root `CLAUDE.md`** (first intake only). Replace
+   `{{PROJECT_NAME}}` with the app's name, and the whole
+   `{{PROJECT_SUMMARY ...}}` placeholder, the instructions inside its
+   braces included, with 2 to 4 sentences: what the app is, who it is
+   for, what it does, in the present tense. Then run `hedgehog shed`: it
+   removes the bootstrap-only blocks (the installer's comment block,
+   "First message in a fresh install" and the core's bootstrap line). It
+   refuses until `hedgehog plan` has compiled tasks and the summary is
+   filled. When `plan` could not run yet, run `hedgehog shed` first when
+   Bootstrap closes. After `shed`, `grep -n '{{' CLAUDE.md` prints
+   nothing; any `{{` left is unfinished intake.
+8. **Commit** `chore(planning): intake` (including `app.json` and
+   `CLAUDE.md`), then hand off to `bootstrap` (first intake) or The Loop.
 
 ### Not possible today
 
