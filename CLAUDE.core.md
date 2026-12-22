@@ -15,26 +15,21 @@ The app is a set of features. Each feature is one intent with its own
 have passes as a no-op. Everything is built and tested locally against
 a devnode. Nothing goes on Arweave until the user asks to deploy.
 
-### The skills: invoke these, don't improvise
+### The skills
 
 - **`hedgehog-permaweb-loop`**: every unit of work once bootstrapped,
-  including planning intake (the shape, the features and their kinds),
-  the generator step, the review checklist, the Correction Protocol, the
-  Stop Condition and filing issues as you build.
+  from planning intake to the Stop Condition, plus the review checklist
+  and filing issues as you build.
 <!-- hedgehog:bootstrap-only start -->
 - **`hedgehog-bootstrap-permaweb-os-app-core`**: run **once**, at
   project start, to land the workspace and prove the toolchain. Skip if
   `core.yaml` already exists at the repo root.
 <!-- hedgehog:bootstrap-only end -->
-- **`permaweb-process`**: the Lua process: the runtime, handlers and
-  reads, the node's rules, the back-end patterns, and the simulator tests.
-- **`permaweb-frontend`**: the Astro site: the hosting rules, the write
-  lifecycle, the three tiers of state, hydration, size budgets, games and
-  media.
+- **`permaweb-process`**: the Lua process and its simulator tests.
+- **`permaweb-frontend`**: the Astro site.
 - **`permaweb-deploy`**: the devnode, the remote check, deploying with
-  the Gleam wallet, costs, how long each step takes, the stable link and
-  its short form (the link to give the user), Permaweb Names, and
-  redeploys.
+  the Gleam wallet, costs and timings, the share link to give the user,
+  Permaweb Names, and redeploys.
 - **`permaweb-update`**: checks whether arweave.net has lifted a limit
   this core designs around.
 - **`conventional-commits`**: splitting a multi-layer working-tree pass
@@ -46,7 +41,7 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
   once-per-project `shell` and `ship` layers. See
   `hedgehog-permaweb-loop` for what each layer is.
 
-## The constants (do not deviate)
+## The constants
 
 - **Stack:** Node 24 and pnpm. Astro 7 with React 19 islands, TanStack
   Query, Valibot and Zustand for the front end; Lua 5.3 on `lua@5.3a`
@@ -67,9 +62,8 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
 
 ### v0.1 limits
 
-Not possible on arweave.net today: process-to-process messages (so no
-tokens, markets or cross-process logic), timestamps (block height is the
-clock, about 2 min a block), confirmation faster than about 20 minutes,
-real-time multiplayer, and creating a new Permaweb Name
-(`<name>.arweave.net`; a name the user already holds can be linked).
-`permaweb-update` checks whether any of these has changed.
+arweave.net cannot do some things today (process-to-process messages,
+timestamps, confirmation faster than about 20 minutes, real-time
+multiplayer, creating a new Permaweb Name). `hedgehog-permaweb-loop`'s
+"Not possible today" lists them and `permaweb-update` checks whether any
+has changed.

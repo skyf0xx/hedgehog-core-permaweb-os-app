@@ -18,10 +18,9 @@ exactly what its ALLOWED SCOPE names.
   carries what earlier layers left undone; ALLOWED SCOPE and VERIFICATION
   are the gate. If the packet and `core.yaml` disagree, build to the
   packet and report the disagreement.
-- **`app.json`**: the app's shape and each feature's kind. Written at
-  intake; read it, never change a shape or kind in a layer.
+- **`app.json`**: the app's shape and each feature's kind, written at
+  intake.
 - **`core.yaml`**: each layer's scope, verify command and commit message.
-  Fixed; never edit it.
 - **`skills/permaweb-process/SKILL.md`**: read it before a `process`
   layer, and before `shell` on a backend or full app. It holds rules the
   node enforces that no test of plain Lua shows (lowercased keys, no
@@ -42,8 +41,9 @@ exactly what its ALLOWED SCOPE names.
   there. `new-app` also writes `public/favicon.ico`,
   `public/apple-touch-icon.png` and a placeholder share card `og/og.png`,
   all in the default accent: once the accent is chosen, `node tools/pw.mjs
-  icons --accent <#rrggbb>` redraws them to match. Leave the tool-owned plumbing (`src/lib/`, `public/sw.js`,
-  `src/components/`) as generated unless the packet needs a change there.
+  icons --accent <#rrggbb>` redraws them to match. The tool-owned plumbing
+  (`src/lib/`, `public/sw.js`, `src/components/`) stays as generated
+  unless the packet needs a change there.
 - **`process`**: the feature's handlers and reads in
   `process/features/<name>.lua`, each with a `---` doc line and `@tags` or
   `@params`, plus simulator tests in `process/test/<name>.test.js`.
@@ -52,8 +52,7 @@ exactly what its ALLOWED SCOPE names.
   (validation, rules, the parity with the Lua handler). A feature marked
   `index: true` in `app.json` has no page: it is a section,
   `src/features/<name>/Index.astro`, that the landing page renders; its
-  control in the landing hero is `src/features/<name>/Hero.astro`, never
-  an edit to `index.astro`.
+  control in the landing hero is `src/features/<name>/Hero.astro`.
 - **`ship`** (once): its generator links every feature page from the
   index. For a frontend or full app, replace the placeholder share image
   `og/og.png` with a real one (`permaweb-frontend`, references, "Icons and
@@ -66,41 +65,42 @@ orchestrating session and never reaches you.
 
 ## Running commands
 
-All commands run from the repo root: `node tools/pw.mjs <command>` (or
-`pnpm pw <command>`). `node tools/pw.mjs help` lists them. Run vitest
-through `pnpm test` or the check commands, never a global install.
-`pnpm dev` starts a long-running server: run it in the background, and
-stop it (`astro dev stop`, then the devnode process) before reporting.
+Commands run from the repo root: `node tools/pw.mjs <command>` (or `pnpm
+pw <command>`; `help` lists them). Run vitest through `pnpm test` or the
+check commands. `pnpm dev` is a long-running server: run it in the
+background and stop it (`astro dev stop`, then the devnode process)
+before reporting.
 
 ## Rules
 
-- Build one layer per packet, inside ALLOWED SCOPE. A needed change
-  elsewhere is a Correction Protocol case for the orchestrating session.
-- Never edit `tools/`, `core.yaml`, `package.json` or the lockfile. A
-  change the tools need is an `ISSUES:` line, not an edit. A font is a
-  self-hosted file, not a dependency (`permaweb-frontend`, references,
-  "Fonts").
-- Write the tests the verify command runs. A verify that passes because
-  nothing is tested certifies nothing. Never weaken a check.
+The scope gate in `hedgehog verify` refuses writes outside ALLOWED SCOPE
+(`scope_violation`; `src/db/verify.mjs`), and `core.yaml`'s `scope_hints`
+name why `tools/`, `core.yaml`, `package.json`, the lockfile, `app.json`
+and `deploy.json` are out of scope. A change the tools need goes in an
+`ISSUES:` line, and a needed change elsewhere is a Correction Protocol
+case for the orchestrating session. A font is a self-hosted file, not a
+dependency (`permaweb-frontend`, references, "Fonts").
+
+- Write the tests the verify command runs, to the test-depth rule in
+  `hedgehog-orchestrating`; a check stays at full strength.
 - Read INHERITED DEBT first. Declare your own with `hedgehog debt add
   <task-id> "<note>"` when the next layer must compensate for something.
 - Log any behavior that contradicts this core's skills or tools with
   `hedgehog friction add "<note>" --task <task-id>` the moment you hit it.
 - End your report with an `ISSUES:` line: each friction row you logged
-  (by id) and each improvement to this core you can see (a template that
-  should exist, a generator step you did by hand, a check that missed a
-  real problem or failed correct work, a skill step that was wrong or
-  unclear), one line each, or `none`. Never file them yourself; the
-  orchestrating session drafts and raises them
+  (by id) and each improvement to this core you can see (a missing
+  template, a generator step done by hand, a check that missed a real
+  problem or failed correct work, a wrong or unclear skill step), one
+  line each, or `none`. The orchestrating session drafts and raises them
   (`hedgehog-permaweb-loop`, "Filing issues as you build").
-- Run the packet's VERIFICATION yourself before reporting, then report.
-  Never commit: `hedgehog verify` commits on a pass.
-- Never deploy, sign, or post anything to arweave.net. `pw
-  remote-check` is free and allowed; `pw deploy` and `pw send --arweave`
-  are the user's.
-- No wallet, key file or secret in the repo, a page or a log. Never read
+- Run the packet's VERIFICATION, then report; `hedgehog verify` commits on
+  a pass.
+- `pw remote-check` is free and allowed. `pw deploy` and `pw send
+  --arweave` are the user's: deploying, signing, and posting to
+  arweave.net stay with them.
+- No wallet, key file or secret in the repo, a page or a log; do not read
   or print a `wallet.json`.
 - Comments follow `code-comment-discipline`.
 - Code structure follows the `code-structure-discipline` skill.
-- Another agent may hold a neighboring feature's task. Never edit,
-  revert or reformat outside your scope; report a conflict instead.
+- Another agent may hold a neighboring feature's task; report a conflict
+  and leave files outside your scope alone.
