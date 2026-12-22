@@ -11,7 +11,7 @@ import { llms } from "./lib/llms.mjs";
 import { DEFAULT_CREDIT, FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
 import { client } from "./lib/process-client.mjs";
 import { DEV_IDENTITIES, target } from "./lib/target.mjs";
-import { linkFeatures, newApp, newFeature } from "./generators/generate.mjs";
+import { linkFeatures, newApp, newFeature, newIcons } from "./generators/generate.mjs";
 
 const HELP = `pw: build, test and deploy a permaweb app
 
@@ -30,6 +30,7 @@ Generators (each layer runs its own; existing files are kept, --force overwrites
   new-app                         shell: process/app.lua and/or the Astro site
   new-feature <name> [--process|--ui]
   link-features                   ship: link every feature page from the index
+  icons [--accent #rrggbb]        redraw favicon.ico and the apple-touch icon in the accent (og/og.png too, while it is the placeholder)
 
 Checks (core.yaml's verify commands)
   check shell | process <f> | ui <f> | ship
@@ -116,6 +117,10 @@ async function main() {
     }
     case "new-app":
       return newApp({ force: !!flag("force") });
+    case "icons": {
+      const accent = flag("accent");
+      return newIcons({ accent: typeof accent === "string" ? accent : undefined });
+    }
     case "new-feature": {
       const only = flag("process") ? "process" : flag("ui") ? "ui" : undefined;
       return newFeature(argv[1], { force: !!flag("force"), only });
