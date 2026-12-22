@@ -37,7 +37,9 @@ exactly what its ALLOWED SCOPE names.
 
 - **`shell`** (once): `app.json` names the app. Fill in `process/app.lua`
   (name, limits) and the site's index, layout and styles so they say what
-  this app is. Leave the tool-owned plumbing (`src/lib/`, `public/sw.js`,
+  this app is. The landing hero (headline, description, `.hero-slot`) is
+  yours: lay it out for any feature control the approved design puts
+  there. Leave the tool-owned plumbing (`src/lib/`, `public/sw.js`,
   `src/components/`) as generated unless the packet needs a change there.
 - **`process`**: the feature's handlers and reads in
   `process/features/<name>.lua`, each with a `---` doc line and `@tags` or
@@ -46,7 +48,9 @@ exactly what its ALLOWED SCOPE names.
   under `src/features/<name>/`, with tests of its pure logic
   (validation, rules, the parity with the Lua handler). A feature marked
   `index: true` in `app.json` has no page: it is a section,
-  `src/features/<name>/Index.astro`, that the landing page renders.
+  `src/features/<name>/Index.astro`, that the landing page renders; its
+  control in the landing hero is `src/features/<name>/Hero.astro`, never
+  an edit to `index.astro`.
 - **`ship`** (once): its generator links every feature page from the
   index. For a frontend or full app, make the share image `og/og.png`
   (`permaweb-frontend`, references, "Icons and share previews"). Fix what

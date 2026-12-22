@@ -120,6 +120,13 @@ The cycle is `hedgehog-orchestrating`'s. For this core:
   name reports the agent as not found, as expected right after
   `init`/`update` installed it this same session, see root CLAUDE.md's
   "Delegating on this host" note rather than treating it as fatal.
+- **Before `shell`, name the hero.** When an approved design puts an
+  `--on-index` feature's main control in the landing hero, put that in
+  the shell packet: the shell lays out `.hero-slot` for it
+  (`permaweb-frontend`, "Features on the landing page"), and the
+  feature's `ui` layer builds the control as `Hero.astro` inside its own
+  folder. The shell owns `index.astro` and the global styles; a `ui`
+  layer never needs an edit there.
 - **Before a feature's `ui`:** its `process` layer is complete, so the
   island can be built against the real handlers' names, tags and limits
   (`node tools/pw.mjs bundle` lists them with their docs).
