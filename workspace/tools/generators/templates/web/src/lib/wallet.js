@@ -1,8 +1,9 @@
-// The wallet a write signs with. Gleam (window.gleam) first: it never forwards
-// to another wallet. Then window.arweaveWallet, a wallet the user already has.
-// With neither, the user is sent to install Gleam. On the devnode, a dev
-// identity (alice, bob, carol, owner) chosen in the dev panel signs nothing and
-// costs nothing.
+// The wallet a write signs with: Gleam (window.gleam), which never forwards to
+// another wallet. window.arweaveWallet is never read: with another wallet
+// installed it can reach that wallet instead of the one the user chose. With no
+// Gleam, the user is sent to install it. On the devnode, a dev identity (alice,
+// bob, carol, owner) chosen in the dev panel signs nothing and costs nothing.
+// An app with no process has no devnode: devIdentity() is null and Gleam signs.
 import { DEV_NODE, NODE } from "./site.js";
 
 const PERMISSIONS = ["ACCESS_ADDRESS", "SIGN_TRANSACTION"];
@@ -28,7 +29,7 @@ export function gleamInstallUrl() {
 export async function connect() {
   const dev = await devIdentity();
   if (dev) return { wallet: dev, address: dev.address };
-  const wallet = globalThis.gleam ?? globalThis.arweaveWallet;
+  const wallet = globalThis.gleam;
   if (!wallet) throw new Error(`No wallet found. Get Gleam, then reload: ${gleamInstallUrl()}`);
   await wallet.connect(PERMISSIONS, { name: document.title || "app" });
   return { wallet, address: await wallet.getActiveAddress() };

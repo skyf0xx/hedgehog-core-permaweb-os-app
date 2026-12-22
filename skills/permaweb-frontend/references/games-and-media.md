@@ -52,14 +52,17 @@
   every image.
 - Game sprites go in a texture atlas (one image plus a JSON map).
 
-## Images uploaded by users (unverified in the browser)
+## Images uploaded by users
 
 Compress in the browser to 100 KB or less (canvas `toBlob('image/webp',
-0.8)`), which also strips metadata; upload as its own data item to
-`up.arweave.net`; store only the 43-character id in the process. Render
-with `<img src>` only. Browser `signDataItem` plus upload is not yet
-verified: test it before relying on it, and file the result as a Hedgehog
-issue (`hedgehog-permaweb-loop`).
+0.8)`), which also strips metadata; sign it as its own data item with
+Gleam and post it to `up.arweave.net`; store only the 43-character id in
+the process. Render with `<img src>` only. The signing call, its return
+shape and the upload request are in `SKILL.md`, "Signing in the
+browser"; `file-drop.md` is the feature around them. `gleam-signing.md`
+lists what is checked against the wallet's source and what is not: no
+browser run of the upload from a page is recorded, so run one with a real
+file before relying on it, and record the result there.
 
 ## Icons and share previews
 
