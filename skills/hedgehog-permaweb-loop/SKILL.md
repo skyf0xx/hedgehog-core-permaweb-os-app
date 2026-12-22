@@ -50,7 +50,8 @@ Run once per request, before `shell` is claimed.
    lists them): `records` (owned, versioned items with a paged list),
    `game` (a seeded canvas game; with a process, a leaderboard that
    replays moves), `page` (static content), `local` (an interactive tool
-   whose data stays in the browser), `process` (handlers and reads,
+   whose data stays in the browser; a file-drop or upload tool starts from
+   `permaweb-frontend`'s `references/file-drop.md`), `process` (handlers and reads,
    starting blank). Pick the kind whose template is closest; the layer
    adapts it. One feature is one page and one slice of process state,
    except that a `page` or `local` feature can render as a section of the

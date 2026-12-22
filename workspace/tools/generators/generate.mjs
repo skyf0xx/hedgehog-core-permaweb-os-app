@@ -62,8 +62,9 @@ export function newApp({ force = false } = {}) {
     w.copy("web/public/sw.js", "public/sw.js");
     w.copy("web/src/components/Credit.astro", "src/components/Credit.astro");
     w.copy("web/public/favicon.svg", "public/favicon.svg");
+    w.copy("web/src/lib/wallet.js", "src/lib/wallet.js");
     if (hasProcess(app)) {
-      for (const f of ["aolua.js", "net.js", "query.js", "wallet.js", "process.js", "write.js", "snapshot.js"]) w.copy(`web/src/lib/${f}`, `src/lib/${f}`);
+      for (const f of ["aolua.js", "net.js", "query.js", "process.js", "write.js", "snapshot.js"]) w.copy(`web/src/lib/${f}`, `src/lib/${f}`);
       for (const f of ["DevPanel.jsx", "NewerVersion.jsx"]) w.copy(`web/src/components/${f}`, `src/components/${f}`);
     }
   }

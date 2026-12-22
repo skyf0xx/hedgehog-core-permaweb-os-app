@@ -147,14 +147,57 @@ failure says whether AR was spent. Rules it relies on you keeping:
   seconds".
 - **One click, one message**: the button is disabled from click until the
   wallet returns. A `Nonce` makes "send again" after a drop safe.
-- Browsing needs no wallet; connect only on a write. The template prefers
-  Gleam (`window.gleam`), then a wallet the user already has
-  (`window.arweaveWallet`); on the devnode, the dev panel's identity
-  signs. With no wallet, the status line links to Gleam
-  (`gleamwallet.app/download`, or `open.gleamwallet.app/browse` on a
-  phone, which opens the page in the Gleam app). Gleam is the wallet to
-  install: add an install path for another wallet only when the user
-  asks for it.
+- Browsing needs no wallet; connect only on a write. The template signs
+  with Gleam (`window.gleam`) only, through `src/lib/wallet.js`; on the
+  devnode, the dev panel's identity signs. With no Gleam, the status line
+  links to it (`gleamwallet.app/download`, or `open.gleamwallet.app/browse`
+  on a phone, which opens the page in the Gleam app). Never read
+  `window.arweaveWallet`: with another wallet installed it forwards to that
+  wallet, not the one the user chose. Add an install path for another
+  wallet only when the user asks for it.
+
+## Signing in the browser
+
+Every wallet call goes through `connect()` in `src/lib/wallet.js`, which
+returns `{ wallet, address }`. It is copied into every app with a front
+end.
+
+- **Frontend-only apps have no devnode and no dev identity.** `pnpm dev`
+  serves the site alone, so every signing call goes to the real Gleam in
+  the browser. Unit-test a signing feature with a stub `globalThis.gleam`
+  that returns the shapes below; the feature's UI test owns that stub.
+  Whether a Gleam extension injects into a `localhost` page is unverified:
+  the first real signing run may need the deployed link.
+- **Connect with** `gleam.connect(["ACCESS_ADDRESS", "SIGN_TRANSACTION"],
+  { name })`, on a user click. Signing data items, `sign` and
+  `batchSignDataItem` all need `SIGN_TRANSACTION`; `getActiveAddress`
+  needs `ACCESS_ADDRESS`.
+- **Data items** (ANS-104). `await gleam.signDataItem({ data, tags,
+  target?, anchor? })` resolves to the raw signed item as an
+  `ArrayBuffer`. `await gleam.batchSignDataItem([item, ...])` resolves to
+  an array of `ArrayBuffer`, one per item, in order, behind one approval.
+  Wrap each in `new Uint8Array(buf)` before posting. `data` is a
+  `Uint8Array` or a UTF-8 string; `tags` are plain text `{ name, value }`
+  (not base64url, unlike an L1 transaction's); `target` is a 43-character
+  address; `anchor` is exactly 32 bytes. The array must not be empty.
+- **L1 transactions** have one call, `gleam.sign(tx)`, one approval per
+  transaction: there is no batch sign for them. Build the transaction
+  with arweave-js, sign with `gleam.sign`, then copy the answer's `id`,
+  `owner`, `reward`, `tags` and `signature` onto it with
+  `tx.setSignature`. Never use `arweave.transactions.sign`: it calls
+  `window.arweaveWallet`.
+- **A signing request is limited to 2 MiB** of data and tags in total
+  (a larger one is refused before the approval opens). Cap what a
+  feature signs at once below it.
+- **Free uploads**: POST the raw item to
+  `https://up.arweave.net/~bundler@1.0/tx` with `content-type:
+  application/ans104` and `bundler-subject: body`; 200 and 409 (already
+  stored) both mean it was accepted. Items of 100 KB or less (data and
+  tags) are free. The site's CSP allows the host (`https://*.arweave.net`)
+  and the bundler answers the CORS preflight from an arweave.net origin.
+  `references/file-drop.md` has a feature that does this.
+
+How each claim was checked, and what has not been: `references/gleam-signing.md`.
 
 ## Hydration
 
@@ -179,7 +222,8 @@ shows no link list.
 - **`page`**: an Astro page, no island unless it needs one.
 - **`local`**: a Zustand store with `persist` (`store.js`), behind the
   mounted guard. `idb-keyval` for data beyond about 5 MB. Save on
-  `visibilitychange`.
+  `visibilitychange`. A tool that takes files and signs them starts from
+  `references/file-drop.md`, not from the template's text list.
 - Content is real HTML, readable without JavaScript.
 
 ## Games
