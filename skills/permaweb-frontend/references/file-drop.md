@@ -21,6 +21,9 @@ the island with the pieces below. Signing facts and limits are in
   touch users can pick files. Rows list name, size, "free" or the fee,
   and a status. Render nothing from `File` objects until mounted
   (`useMounted()`).
+- **The hero**: a drop zone beside the headline is the feature's
+  `Hero.astro` (`SKILL.md`, "Features on the landing page"), with the
+  island mounted there and the rest of the feature in `Index.astro`.
 
 ## Send
 

@@ -217,6 +217,18 @@ section of `dist/index.html` and needs 40 characters of readable text in
 it. `ship` needs no link to it. With no feature pages at all, the index
 shows no link list.
 
+**The shell owns the landing hero** (`index.astro`: the headline, the
+description and `.hero-slot`). A feature whose design puts its main
+control beside or under the headline (a drop zone next to the title)
+builds it in `src/features/<name>/Hero.astro`; `index.astro` renders it
+inside `.hero-slot`, for features marked `index: true`, in `app.json`
+order. `Index.astro` still holds the feature's section. The control lives
+in one of the two, never both. The `shell` layer decides the hero's
+layout (columns on wide screens, stacked at 390 px) from the approved
+design, so the slot's place and size are right before the first feature:
+a `ui` layer fills the slot and never edits `index.astro` or the global
+styles. A hero control's own styles go in its feature folder.
+
 ## Frontend-only features
 
 - **`page`**: an Astro page, no island unless it needs one.

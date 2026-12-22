@@ -2,7 +2,9 @@
 // The landing page. Real content belongs in the HTML (crawlers, link previews
 // and agents read it); interactive parts are islands with a build-time snapshot.
 // Features added with --on-index render here as sections, in app.json order,
-// from src/features/<name>/Index.astro.
+// from src/features/<name>/Index.astro. A feature with a control in the hero
+// adds src/features/<name>/Hero.astro: it renders inside .hero-slot, which the
+// shell lays out beside or below the headline.
 import Base from "../layouts/Base.astro";
 import Credit from "../components/Credit.astro";
 import app from "../../app.json";
@@ -12,10 +14,20 @@ const sections = Object.entries(app.features)
   .filter(([, f]) => f.index)
   .map(([name]) => found[`../features/${name}/Index.astro`]?.default)
   .filter(Boolean);
+const heroFound = import.meta.glob("../features/*/Hero.astro", { eager: true });
+const heroes = Object.entries(app.features)
+  .filter(([, f]) => f.index)
+  .map(([name]) => heroFound[`../features/${name}/Hero.astro`]?.default)
+  .filter(Boolean);
 ---
 <Base title="{{NAME}}" description="{{DESCRIPTION}}">
-  <h1>{{NAME}}</h1>
-  <p>{{DESCRIPTION}}</p>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>{{NAME}}</h1>
+      <p>{{DESCRIPTION}}</p>
+    </div>
+    <div class="hero-slot">{heroes.map((Hero) => <Hero />)}</div>
+  </div>
   {sections.map((Section) => <Section />)}
   <nav class="sections" aria-label="Sections">
     <ul class="links">
