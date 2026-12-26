@@ -12,16 +12,16 @@
     "check": "node tools/pw.mjs check ship"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.0",
-    "@tanstack/query-sync-storage-persister": "^5.108.7",
-    "@tanstack/react-query": "^5.108.7",
-    "@tanstack/react-query-persist-client": "^5.108.7",
+    "@astrojs/react": "^7.1.11",
+    "@tanstack/query-sync-storage-persister": "^5.108.9",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-persist-client": "^5.108.9",
     "arweave": "^3.1.0",
-    "astro": "^7.4.1",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "valibot": "^1.6.0",
-    "zustand": "^5.0.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@dha-team/arbundles": "^1.0.3",
