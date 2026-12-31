@@ -18,7 +18,7 @@ const HELP = `pw: build, test and deploy a permaweb app
 
 Planning (writes app.json; run at intake)
   app --shape frontend|backend|full --name <name> [--description <text>]
-      --description: one short sentence, Flesch-Kincaid grade 6 or lower (PermawebOS Explore shows it)
+      --description: one sentence of at most 15 words (PermawebOS Explore shows it)
   feature add <name> --kind <kind> [--title <text>] [--no-process] [--on-index]
       --on-index: a page or local feature renders as a section of the landing page, with no page of its own
       kinds:${Object.entries(KINDS).map(([k, v]) => `\n        ${k.padEnd(8)} ${v.about}`).join("")}

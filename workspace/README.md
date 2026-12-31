@@ -26,8 +26,8 @@ Run from the repo root. `node tools/pw.mjs help` lists every command.
 
 A deploy tags the front end's manifest so PermawebOS Explore lists the
 app. The card shows `name`, `description`, the favicon and `og/og.png`
-from the project. `description` is one short sentence, Flesch-Kincaid
-grade 6 or lower, and `check ship` requires it. In `app.json`:
+from the project. `description` is one sentence of at most 15 words,
+and `check ship` requires it. In `app.json`:
 
 | Key | Effect |
 |---|---|

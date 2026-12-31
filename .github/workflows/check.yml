@@ -111,7 +111,8 @@ jobs:
             assert.strictEqual(tags({ ...app, tags: { "Built-With": "x" } })["Built-With"], "x");
             assert.ok(!("Built-With-Url" in tags({ ...app, tags: { "Built-With": "x" } })));
             assert.throws(() => tags({ ...app, tags: { "app-type": "x" } }));
-            assert.ok(descriptionProblem("") && descriptionProblem("One. Two.") && descriptionProblem("Track your daily calories."));
+            assert.ok(descriptionProblem("") && descriptionProblem("One. Two.") && descriptionProblem("word ".repeat(16)));
+            assert.strictEqual(descriptionProblem("Build and deploy Permaweb Apps easy with Gleam Build Factory"), null);
             assert.strictEqual(descriptionProblem(app.description), null);'
           if [ "$SHAPE" = frontend ] && echo "$FEATURES" | grep -q ':index'; then
             test "$(ls dist/*.html | wc -l)" -eq 2
