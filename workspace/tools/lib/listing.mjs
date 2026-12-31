@@ -4,39 +4,17 @@
 import { creditText, FACTORY, FACTORY_URL, hasFrontend } from "./paths.mjs";
 
 export const MAX_WORDS = 15;
-export const MAX_GRADE = 6;
 const MAX_TAG_BYTES = 2000; // an L1 transaction allows 2048 for names and values
 const MANAGED = ["Content-Type", "Type", "App-Type", "Title", "Description", "App-Icon", "Thumbnail"];
-
-const syllables = (word) => {
-  const w = word.toLowerCase();
-  let n = w.match(/[aeiouy]+/g)?.length ?? 0;
-  if (/[^aeiouy]e$/.test(w) && !/[^aeiouy]le$/.test(w)) n--;
-  else if (/[^aeiouytd]ed$/.test(w)) n--;
-  else if (/[^aeiouyszxcghl]es$/.test(w)) n--;
-  return Math.max(1, n);
-};
-
-// Flesch-Kincaid grade of one sentence.
-export function grade(sentence) {
-  const words = sentence.match(/[\p{L}\p{N}']+/gu) ?? [];
-  if (!words.length) return 0;
-  return 0.39 * words.length + (11.8 * words.reduce((n, w) => n + syllables(w), 0)) / words.length - 15.59;
-}
 
 // Why a description can't go on the listing, or null.
 export function descriptionProblem(description) {
   const text = String(description ?? "").trim();
-  const fix = `Write one sentence of at most ${MAX_WORDS} short, plain words (Flesch-Kincaid grade ${MAX_GRADE} or lower) and set it as "description" in app.json.`;
+  const fix = `Write one sentence of at most ${MAX_WORDS} words and set it as "description" in app.json.`;
   if (!text) return `app.json has no description. ${fix}`;
   if (/[.!?]\s+\S|\n/.test(text)) return `the description is more than one sentence. ${fix}`;
   const words = text.split(/\s+/).length;
   if (words > MAX_WORDS) return `the description is ${words} words long. ${fix}`;
-  const g = Math.round(grade(text) * 10) / 10;
-  if (g > MAX_GRADE) {
-    const long = (text.match(/[\p{L}']+/gu) ?? []).filter((w) => syllables(w) > 1);
-    return `the description reads at grade ${g}${long.length ? ` (long words: ${long.join(", ")})` : ""}. ${fix}`;
-  }
   return null;
 }
 

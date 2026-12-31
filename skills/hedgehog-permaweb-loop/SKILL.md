@@ -63,8 +63,8 @@ Run once per request, before `shell` is claimed.
    <snake_name> --kind <kind> [--title "<Title>"] [--on-index]` per
    feature. `node
    tools/pw.mjs feature list` shows which layers each feature builds.
-   The description is one short sentence in plain words (Flesch-Kincaid
-   grade 6 or lower) that says what the app does.
+   The description is one sentence of at most 15 words that says what
+   the app does.
    For an app with a front end, tell the user in one line that a deploy
    lists it publicly in PermawebOS Explore, and that `"listed": false` in
    `app.json` keeps it out. Also tell the user in one line: "Your app

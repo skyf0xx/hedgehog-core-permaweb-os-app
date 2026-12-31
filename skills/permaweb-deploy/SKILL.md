@@ -182,9 +182,8 @@ app:
 | `Built-With` | `Gleam Build Factory`, while the credit is on |
 | `Built-With-Url` | `https://393345891870k.arweave.net/`, while the credit is on |
 
-`description` is one sentence of at most 15 words at Flesch-Kincaid
-grade 6 or lower. `check ship` fails otherwise and names the long words:
-rewrite it with short, plain words and tell the user the new sentence.
+`description` is one sentence of at most 15 words. `check ship` fails
+otherwise: rewrite it and tell the user the new sentence.
 
 - `"listed": false` in `app.json` drops `App-Type`, so Explore leaves the
   app out. The other tags stay.
