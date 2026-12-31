@@ -18,6 +18,7 @@ import fs from "node:fs";
 import { bundle } from "./bundle.mjs";
 import { build, check } from "./checks.mjs";
 import { startGleamSession } from "./gleam-sign.mjs";
+import { listingLine, listingProblem } from "./listing.mjs";
 import { llms } from "./llms.mjs";
 import { resolveName } from "./names.mjs";
 import { at, creditText, hasFrontend, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
@@ -104,6 +105,8 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   const app = loadApp();
   const d = loadDeploy();
   if (!skipCheck) check("ship");
+  const problem = hasFrontend(app) && listingProblem(app);
+  if (problem) throw new Error(problem);
 
   const steps = [];
   let b, processChanged = false, ref = null, name = null;
@@ -146,6 +149,7 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   const approvals = steps.reduce((n, s) => n + s.approvals, 0);
   log(`\nDeploy plan for ${app.name} (${app.shape}):`);
   steps.forEach((s, i) => log(`  ${i + 1}. ${s.what}: ${s.fee ? `about ${ar(s.fee)} AR` : "free"}; ${s.time}`));
+  log(`  ${listingLine(app)}`);
   if (ref) log(`  Signed by ${ref.authority} (the stable link's wallet): unlock it in Gleam before deploying.`);
   if (hasFrontend(app) && !d.frontend && creditText(app) && fs.existsSync(at("src/components/Credit.astro")))
     log(`  The landing page carries a small "${creditText(app)}" credit, linking to Gleam Build Factory, in its bottom-right corner: say if you want it changed or removed (node tools/pw.mjs credit off).`);
@@ -199,7 +203,7 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
       const estimate = steps.find((s) => s.what.startsWith("Publish the front end")).approvals;
       build("arweave");
       gleam.total += siteRounds() - estimate;
-      const site = await publishDir(gleam, at("dist"), { fallback: "404.html", dry, log: (m) => log(`[front end] ${m}`) });
+      const site = await publishDir(gleam, at("dist"), { fallback: "404.html", app, thumbnailId: out.og?.id, dry, log: (m) => log(`[front end] ${m}`) });
       const prev = out.frontend;
       out.frontend = { id: site.id, url: `${ARWEAVE}/${site.id}`, sandbox: `${sandbox(site.id)}/`, files: site.files, stored: site.stored, pid: out.process?.pid ?? null, build: sha(fs.readFileSync(at("dist/index.html"))), at: new Date().toISOString() };
       if (ref) {

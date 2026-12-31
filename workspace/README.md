@@ -22,6 +22,18 @@ Run from the repo root. `node tools/pw.mjs help` lists every command.
 | `node tools/pw.mjs deploy` | Deploy, signed with the Gleam wallet |
 | `node tools/pw.mjs links` | The live links |
 
+## The listing
+
+A deploy tags the front end's manifest so PermawebOS Explore lists the
+app. The card shows `name`, `description`, the favicon and `og/og.png`
+from the project. `description` is one short sentence, Flesch-Kincaid
+grade 6 or lower, and `check ship` requires it. In `app.json`:
+
+| Key | Effect |
+|---|---|
+| `"listed": false` | No `App-Type` tag, so Explore leaves the app out |
+| `"tags": { "Built-With": "…" }` | Extra tags on the manifest |
+
 ## Layout
 
 | Path | Contents |

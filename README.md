@@ -17,6 +17,8 @@ npx @skyf0xx/hedgehog init --permaweb-os-app
 - Gives every app one short link that always serves its latest deploy
   (`https://<number><unit>.arweave.net/`), and points a Permaweb Name
   you hold at it
+- Lists each app in PermawebOS Explore with a title, description, icon
+  and thumbnail, unless `app.json` says `"listed": false`
 
 ## Layout
 

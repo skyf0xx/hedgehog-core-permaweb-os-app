@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { bundle, definitions } from "./bundle.mjs";
+import { descriptionProblem, listingProblem } from "./listing.mjs";
 import { llms } from "./llms.mjs";
 import { isPlaceholder } from "./png.mjs";
 import { at, creditText, halves, hasFrontend, hasProcess, KINDS, loadApp, onIndex, ROOT, SHAPES } from "./paths.mjs";
@@ -193,6 +194,9 @@ const layers = {
     // Each layer's check already required its tests; an app of static pages has none.
     vitest("--passWithNoTests");
     if (hasFrontend(app)) {
+      const problem = descriptionProblem(app.description) ?? listingProblem(app);
+      if (problem) fail(problem);
+      ok("app.json: the title, description and tags are ready for the listing");
       checkShareImage(app);
       build();
       checkDist(app);
@@ -225,7 +229,6 @@ function checkShareImage(app, { final = true } = {}) {
   if (final && isPlaceholder(png)) fail("og/og.png is still the generated placeholder: replace it with a share image that matches the site (skills/permaweb-frontend, references/games-and-media.md, \"Icons and share previews\")");
   if (png.length > 100_000) warn(`og/og.png is ${Math.round(png.length / 1000)} KB: over 100 KB it publishes on L1 (about 0.003 AR) instead of free; compress it to stay free`);
   ok(`og/og.png: 1200×630, ${Math.round(png.length / 1000)} KB`);
-  if (!app.description?.trim()) warn("app.json has no description, so og:description is empty: it is set at planning intake (pw app --description); ask the user for one before deploying");
 }
 
 // The HTML of <section data-feature="name">…</section>, nested sections included; null when absent.

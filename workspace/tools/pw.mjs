@@ -7,6 +7,7 @@ import { check, CheckError } from "./lib/checks.mjs";
 import { deploy, links, remoteCheck } from "./lib/deploy.mjs";
 import { resolveName } from "./lib/names.mjs";
 import { startGleamSession } from "./lib/gleam-sign.mjs";
+import { descriptionProblem } from "./lib/listing.mjs";
 import { llms } from "./lib/llms.mjs";
 import { DEFAULT_CREDIT, FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
 import { client } from "./lib/process-client.mjs";
@@ -17,6 +18,7 @@ const HELP = `pw: build, test and deploy a permaweb app
 
 Planning (writes app.json; run at intake)
   app --shape frontend|backend|full --name <name> [--description <text>]
+      --description: one short sentence, Flesch-Kincaid grade 6 or lower (PermawebOS Explore shows it)
   feature add <name> --kind <kind> [--title <text>] [--no-process] [--on-index]
       --on-index: a page or local feature renders as a section of the landing page, with no page of its own
       kinds:${Object.entries(KINDS).map(([k, v]) => `\n        ${k.padEnd(8)} ${v.about}`).join("")}
@@ -79,7 +81,9 @@ async function main() {
       const shape = flag("shape"), name = flag("name"), description = flag("description");
       if (!SHAPES.includes(shape) || typeof name !== "string") throw new Error("usage: pw app --shape frontend|backend|full --name <name> [--description <text>]");
       const prev = loadApp({ required: false });
-      saveApp({ name, description: typeof description === "string" ? description : prev?.description ?? "", shape, credit: prev?.credit ?? true, features: prev?.features ?? {} });
+      const problem = shape !== "backend" && typeof description === "string" && descriptionProblem(description);
+      if (problem) throw new Error(problem);
+      saveApp({ ...prev, name, description: typeof description === "string" ? description : prev?.description ?? "", shape, credit: prev?.credit ?? true, features: prev?.features ?? {} });
       return console.log(`app.json: ${name} (${shape})`);
     }
     case "credit": {

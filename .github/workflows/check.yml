@@ -99,6 +99,18 @@ jobs:
             node -e 'const z=require("zlib"),w=1200,h=630,row=Buffer.alloc(1+w*3,0x40);row[0]=0;const raw=Buffer.concat(Array(h).fill(row));const crc=(b)=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};const chunk=(t,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=2;require("fs").writeFileSync("og/og.png",Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",z.deflateSync(raw)),chunk("IEND",Buffer.alloc(0))]))'
           fi
           node tools/pw.mjs check ship
+          # The manifest's listing tags (tools/lib/listing.mjs).
+          node --input-type=module -e '
+            import assert from "node:assert";
+            import { manifestTags, descriptionProblem } from "./tools/lib/listing.mjs";
+            const app = { name: "CI", shape: "frontend", description: "A test app." };
+            const tags = (a) => Object.fromEntries(manifestTags(a, { iconId: "i", thumbnailId: "t" }).map((x) => [x.name, x.value]));
+            assert.deepStrictEqual(tags(app), { "Content-Type": "application/x.arweave-manifest+json", Type: "manifest", "App-Type": "permaweb-app", Title: "CI", Description: "A test app.", "App-Icon": "i", Thumbnail: "t" });
+            assert.ok(!("App-Type" in tags({ ...app, listed: false })));
+            assert.strictEqual(tags({ ...app, tags: { "Built-With": "x" } })["Built-With"], "x");
+            assert.throws(() => tags({ ...app, tags: { "app-type": "x" } }));
+            assert.ok(descriptionProblem("") && descriptionProblem("One. Two.") && descriptionProblem("Track your daily calories."));
+            assert.strictEqual(descriptionProblem(app.description), null);'
           if [ "$SHAPE" = frontend ] && echo "$FEATURES" | grep -q ':index'; then
             test "$(ls dist/*.html | wc -l)" -eq 2
           fi
