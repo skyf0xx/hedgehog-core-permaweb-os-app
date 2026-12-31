@@ -179,6 +179,8 @@ app:
 | `Description` | `description` in `app.json` |
 | `App-Icon` | the uploaded `favicon.svg`, else `apple-touch-icon.png` |
 | `Thumbnail` | the uploaded `og/og.png` |
+| `Built-With` | `Gleam Build Factory`, while the credit is on |
+| `Built-With-Url` | `https://393345891870k.arweave.net/`, while the credit is on |
 
 `description` is one sentence of at most 15 words at Flesch-Kincaid
 grade 6 or lower. `check ship` fails otherwise and names the long words:
@@ -186,8 +188,11 @@ rewrite it with short, plain words and tell the user the new sentence.
 
 - `"listed": false` in `app.json` drops `App-Type`, so Explore leaves the
   app out. The other tags stay.
-- `"tags": { "<name>": "<value>" }` adds tags, such as `Built-With`. The
-  tags in the table, `Content-Type` and `Type` belong to the deploy.
+- `"tags": { "<name>": "<value>" }` adds tags. `Content-Type`, `Type`,
+  `App-Type`, `Title`, `Description`, `App-Icon` and `Thumbnail` belong to
+  the deploy.
+- `credit off` also drops `Built-With` and `Built-With-Url` from later
+  deploys. A `Built-With` in `"tags"` replaces both.
 - Each deploy publishes a new manifest, so Explore can show one entry per
   deploy. An entry opens that version, and it stays.
 
