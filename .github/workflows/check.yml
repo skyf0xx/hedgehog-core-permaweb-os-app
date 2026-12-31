@@ -105,9 +105,11 @@ jobs:
             import { manifestTags, descriptionProblem } from "./tools/lib/listing.mjs";
             const app = { name: "CI", shape: "frontend", description: "A test app." };
             const tags = (a) => Object.fromEntries(manifestTags(a, { iconId: "i", thumbnailId: "t" }).map((x) => [x.name, x.value]));
-            assert.deepStrictEqual(tags(app), { "Content-Type": "application/x.arweave-manifest+json", Type: "manifest", "App-Type": "permaweb-app", Title: "CI", Description: "A test app.", "App-Icon": "i", Thumbnail: "t" });
+            assert.deepStrictEqual(tags(app), { "Content-Type": "application/x.arweave-manifest+json", Type: "manifest", "App-Type": "permaweb-app", Title: "CI", Description: "A test app.", "App-Icon": "i", Thumbnail: "t", "Built-With": "Gleam Build Factory", "Built-With-Url": "https://393345891870k.arweave.net/" });
+            assert.ok(!("Built-With" in tags({ ...app, credit: false })) && !("Built-With-Url" in tags({ ...app, credit: false })));
             assert.ok(!("App-Type" in tags({ ...app, listed: false })));
             assert.strictEqual(tags({ ...app, tags: { "Built-With": "x" } })["Built-With"], "x");
+            assert.ok(!("Built-With-Url" in tags({ ...app, tags: { "Built-With": "x" } })));
             assert.throws(() => tags({ ...app, tags: { "app-type": "x" } }));
             assert.ok(descriptionProblem("") && descriptionProblem("One. Two.") && descriptionProblem("Track your daily calories."));
             assert.strictEqual(descriptionProblem(app.description), null);'

@@ -32,7 +32,8 @@ grade 6 or lower, and `check ship` requires it. In `app.json`:
 | Key | Effect |
 |---|---|
 | `"listed": false` | No `App-Type` tag, so Explore leaves the app out |
-| `"tags": { "Built-With": "…" }` | Extra tags on the manifest |
+| `"tags": { "<name>": "…" }` | Extra tags on the manifest |
+| `"credit": false` | No credit on the page, and no `Built-With` or `Built-With-Url` tag |
 
 ## Layout
 

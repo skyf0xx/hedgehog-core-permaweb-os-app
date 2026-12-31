@@ -72,6 +72,7 @@ Run once per request, before `shell` is claimed.
    linking to Gleam Build Factory, in its bottom-right corner; say if you
    want it changed or removed."
    If they do, run `node tools/pw.mjs credit off` (or `credit "<text>"`).
+   `off` also drops the `Built-With` tags from the manifest.
 6. **Add one intent per feature**: `hedgehog intent add --id <name>
    --goal "<what it does for the user>" --outcome "<the handlers, reads
    and page it ends with>"`, then `hedgehog plan` and `hedgehog status`.

@@ -1,7 +1,7 @@
 // The tags on a front end's manifest. PermawebOS Explore lists a transaction
 // that carries App-Type: permaweb-app, and draws its card from Title,
 // Description, App-Icon and Thumbnail.
-import { hasFrontend } from "./paths.mjs";
+import { creditText, FACTORY, FACTORY_URL, hasFrontend } from "./paths.mjs";
 
 export const MAX_WORDS = 15;
 export const MAX_GRADE = 6;
@@ -58,6 +58,8 @@ export function listingProblem(app) {
 export function manifestTags(app, { iconId, thumbnailId } = {}) {
   const problem = listingProblem(app);
   if (problem) throw new Error(problem);
+  // The factory tags follow the on-page credit. A project's own Built-With replaces both.
+  const factory = creditText(app) && !app.tags?.["Built-With"];
   const tags = {
     "Content-Type": "application/x.arweave-manifest+json",
     Type: "manifest",
@@ -66,6 +68,8 @@ export function manifestTags(app, { iconId, thumbnailId } = {}) {
     Description: app.description?.trim(),
     "App-Icon": iconId,
     Thumbnail: thumbnailId,
+    "Built-With": factory ? FACTORY : undefined,
+    "Built-With-Url": factory ? FACTORY_URL : undefined,
     ...app.tags,
   };
   return Object.entries(tags).filter(([, value]) => value).map(([name, value]) => ({ name, value }));

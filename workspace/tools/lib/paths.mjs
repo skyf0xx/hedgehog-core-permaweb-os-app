@@ -21,6 +21,9 @@ export const KINDS = {
 // Kinds whose UI can render as a section of the landing page instead of a page of its own.
 export const INDEX_KINDS = ["page", "local"];
 
+export const FACTORY = "Gleam Build Factory";
+export const FACTORY_URL = "https://393345891870k.arweave.net/"; // src/components/Credit.astro links the same
+
 // The landing page's credit when app.json "credit" is true (src/components/Credit.astro carries the same text).
 export const DEFAULT_CREDIT = "Built and published with Gleam Build Factory";
 export const creditText = (app) => (app.credit === false ? null : typeof app.credit === "string" && app.credit.trim() ? app.credit.trim() : DEFAULT_CREDIT);
