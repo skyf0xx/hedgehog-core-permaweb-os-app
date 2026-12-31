@@ -3,6 +3,7 @@
 //     data item uploaded free to up.arweave.net. Served about 10 s later.
 //   - A larger file is an L1 data transaction (at least about 0.003 AR).
 //   - A folder adds a path manifest; its routes resolve 15 s to 2 min later.
+//     The manifest carries the listing tags (lib/listing.mjs).
 //   - JS, CSS and WASM are brotli-compressed and tagged Content-Encoding: br
 //     (arweave.net sends the tag as a header whatever the client accepts, so
 //     HTML, text and JSON stay plain for every client).
@@ -11,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import Arweave from "arweave";
+import { manifestTags } from "./listing.mjs";
 import { at, readJson, writeJson } from "./paths.mjs";
 
 export const UPLOAD = "https://up.arweave.net/~bundler@1.0/tx";
@@ -115,7 +117,7 @@ export async function uploadAll(gleam, list, { dry = false, log = console.error 
 // A folder: files in one batch, then the manifest. Each top-level x.html is
 // also published under the key x, so /x, /x.html and /x/ all serve it
 // (arweave.net resolves manifest paths as nested keys, with no SPA fallback).
-export async function publishDir(gleam, dir, { index = "index.html", fallback, dry = false, log = console.error } = {}) {
+export async function publishDir(gleam, dir, { index = "index.html", fallback, app, thumbnailId, dry = false, log = console.error } = {}) {
   const p = plan(dir);
   if (!p.files.some((f) => f.file === index)) throw new Error(`${index} is not in ${dir}`);
   if (p.nested.length) throw new Error(`nested pages are served as empty responses on arweave.net: ${p.nested.join(", ")}`);
@@ -124,6 +126,7 @@ export async function publishDir(gleam, dir, { index = "index.html", fallback, d
   const ids = await uploadAll(gleam, p.files, { dry, log });
   const paths = {};
   p.files.forEach((f, i) => (paths[f.file] = { id: ids[i] }));
+  const iconId = (paths["favicon.svg"] ?? paths["apple-touch-icon.png"])?.id;
   for (const file of Object.keys(paths)) {
     const clean = file.replace(/\.html$/, "");
     if (clean !== file && !file.includes("/") && file !== index && !paths[clean]) paths[clean] = paths[file];
@@ -131,7 +134,7 @@ export async function publishDir(gleam, dir, { index = "index.html", fallback, d
   const manifest = { manifest: "arweave/paths", version: "0.2.0", index: { path: index }, ...(fallback && paths[fallback] ? { fallback: { id: paths[fallback].id } } : {}), paths };
   log("Signing the manifest.");
   gleam.step = "the site's manifest (its table of contents)";
-  const [id] = await uploadAll(gleam, [{ bytes: Buffer.from(JSON.stringify(manifest)), tags: [{ name: "Content-Type", value: "application/x.arweave-manifest+json" }, { name: "Type", value: "manifest" }] }], { dry, log });
+  const [id] = await uploadAll(gleam, [{ bytes: Buffer.from(JSON.stringify(manifest)), tags: manifestTags(app, { iconId, thumbnailId }) }], { dry, log });
   return { id, files: p.files.length, stored: p.total };
 }
 

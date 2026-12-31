@@ -91,7 +91,9 @@ Only when the user asks, and never as a layer.
    the total in AR, and that everything published is permanent and
    public. When the plan names the signing wallet (`Signed by …`, also
    the "Deploy wallet" line in `CLAUDE.md`), tell the user to unlock that
-   wallet in Gleam. On a first deploy the plan also names the landing
+   wallet in Gleam. Relay the plan's `PermawebOS Explore:` line, so the
+   user knows whether the app will be listed and can set `"listed": false`
+   first. On a first deploy the plan also names the landing
    page's credit: relay that line, and run `node tools/pw.mjs credit
    off` (or `credit "<text>"`) at once if the user asks. Get a go-ahead
    on that plan.
@@ -164,6 +166,32 @@ Only when the user asks, and never as a layer.
    manifest), `reference` (the stable link: `id`, `authority`, `target`,
    `timestamp`, `url`, `sandbox`, and `short` once known), `name` (a
    linked Permaweb Name), `process`, `og`, `llms` and `history`.
+
+## The listing in PermawebOS Explore
+
+A front-end deploy tags its manifest so PermawebOS Explore lists the
+app:
+
+| Tag | Value |
+|---|---|
+| `App-Type` | `permaweb-app` |
+| `Title` | `name` in `app.json` |
+| `Description` | `description` in `app.json` |
+| `App-Icon` | the uploaded `favicon.svg`, else `apple-touch-icon.png` |
+| `Thumbnail` | the uploaded `og/og.png` |
+
+`description` is one sentence of at most 15 words at Flesch-Kincaid
+grade 6 or lower. `check ship` fails otherwise and names the long words:
+rewrite it with short, plain words and tell the user the new sentence.
+
+- `"listed": false` in `app.json` drops `App-Type`, so Explore leaves the
+  app out. The other tags stay.
+- `"tags": { "<name>": "<value>" }` adds tags, such as `Built-With`. The
+  tags in the table, `Content-Type` and `Type` belong to the deploy.
+- Each deploy publishes a new manifest, so Explore can show one entry per
+  deploy. An entry opens that version, and it stays.
+
+A back-end-only app has no manifest and no entry.
 
 ## The stable link
 
