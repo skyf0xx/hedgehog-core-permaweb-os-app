@@ -27,7 +27,8 @@ hosting rules below; know them so the checks never surprise you.
   origin (`<base32(id)>.arweave.net`), so localStorage and wallet
   permissions aren't shared with every other app on `arweave.net`.
 - **CSP** is added by the build with hashes for each inline script:
-  `script-src 'self'`, `connect-src` limited to arweave.net. No CDN,
+  `script-src 'self'` plus WebAssembly, `connect-src` limited to
+  arweave.net and the page's own `data:` and `blob:` URLs. No CDN,
   analytics, font service or third-party script at runtime: bundle
   everything.
 - **No HTTP caching** on arweave.net, and each request takes about a
@@ -87,12 +88,18 @@ or when it holds an image, script or embed.
 
 ## Size
 
-Every visit without the service worker downloads the JS again.
+An app can be as large as it needs to be. Size costs upload fees and
+waiting time; nothing fails a check for it.
 
-- First-load JS per page, brotli: about 100 KB or less. `check` warns
-  above 100 KB and fails above 150 KB. The template is about 75 KB.
+- First-load JS per page, brotli: `check` warns above 100 KB. The
+  template is about 75 KB. Aim lower for pages people read; for a game,
+  show the page first and load the rest on Play.
 - Each stored file of 100 KB or less (after compression) publishes free;
-  larger ones cost about 0.003 AR each. `check` warns per file.
+  larger ones cost about 0.01 AR per MB, at least 0.003 AR. `check`
+  warns per file, and `deploy --plan` prints the exact fee: show the user
+  that total before a large deploy.
+- The service worker caches files of 1 MB or less at install and larger
+  ones on first use, so a large file works offline once it has loaded.
 - Load late with `import()`: arweave-js on the first write (the template
   does), a game engine on Play, Markdown and DOMPurify only where used.
 - Preact (`"react": "npm:@preact/compat"`) when size matters more.
@@ -240,7 +247,8 @@ feature folder; `index.astro` and the global styles stay with the shell
 
 ## Games
 
-`references/games-and-media.md` has the game, image, icon, font and audio
+The shared `game-libraries` skill picks the engine and libraries.
+`references/games-and-media.md` has the permaweb's game, image, icon, font and audio
 patterns. The `game` kind's template is a seeded daily puzzle: the canvas
 engine loads on Play (`engine.js`), rules are integer math in `rules.js`
 so JS and Lua agree, and with a process the leaderboard replays the

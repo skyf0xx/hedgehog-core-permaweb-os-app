@@ -35,7 +35,7 @@ workspace is the same on every project.
    needs the Gleam wallet browser extension
    (`https://gleamwallet.app/download`), and a backend or full app
    needs a small AR balance in it (about 0.003 AR for the first deploy).
-   A frontend-only app deploys free. Not needed until the user asks to
+   A frontend-only app deploys free when every file is 100 KB or less. Not needed until the user asks to
    deploy.
 7. **Commit** `chore: workspace` if `git status` shows the landed files
    (`node_modules/` is ignored). On an `init --permaweb-os-app` project

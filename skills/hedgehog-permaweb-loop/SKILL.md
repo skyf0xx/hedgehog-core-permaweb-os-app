@@ -57,7 +57,9 @@ Run once per request, before `shell` is claimed.
    landing page instead (`--on-index`): use it for a one-page site, or for
    content that belongs on `/`. A landing page with no other pages is one
    or more `--on-index` features. Propose the list and get explicit
-   go-ahead.
+   go-ahead. For a game, read the shared `game-libraries` skill and
+   propose its libraries in the same list; they are installed after
+   Bootstrap, before the first layer ("Adding a library").
 5. **Record it.** `node tools/pw.mjs app --shape <shape> --name "<Name>"
    --description "<one sentence>"`, then `node tools/pw.mjs feature add
    <snake_name> --kind <kind> [--title "<Title>"] [--on-index]` per
@@ -152,6 +154,20 @@ The cycle is `hedgehog-orchestrating`'s. For this core:
 - **Friction:** log anything that contradicts this core's skills or tools
   the moment it is hit (`hedgehog-orchestrating`'s "Friction log"), then
   raise it under "Filing issues as you build".
+
+## Adding a library
+
+`package.json` is outside every layer's scope, so the orchestrating
+session adds libraries between layers, with nothing in flight:
+
+1. Name the library, what it replaces writing by hand, and its license,
+   and get the user's go-ahead. Picks the user approved at intake need no
+   second one.
+2. `pnpm add <name>`, all of a game's picks in one command so peer
+   conflicts show at once.
+3. `node tools/pw.mjs doctor`, then commit `package.json` and
+   `pnpm-lock.yaml` as `chore: add <name>`.
+4. Record why with `hedgehog decision add`, so later layers use it.
 
 ## Filing issues as you build
 
