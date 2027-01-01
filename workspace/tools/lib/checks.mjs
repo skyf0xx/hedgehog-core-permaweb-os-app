@@ -90,15 +90,14 @@ function checkDist(app) {
   for (const p of pages.filter((p) => p !== "404.html")) {
     const { bytes, files } = firstLoad(path.join(dist, p));
     const kb = (bytes / 1000).toFixed(1);
-    if (bytes > 150_000) fail(`dist/${p}: ${kb} KB of JS (brotli) on first load; the budget is about 100 KB. Load heavy parts with import() on use.`);
-    if (bytes > 100_000) warn(`dist/${p}: ${kb} KB of JS on first load (budget about 100 KB; arweave.net sends no cache headers)`);
+    if (bytes > 100_000) warn(`dist/${p}: ${kb} KB of JS (brotli) on first load. If the page can show something before it needs all of it, load the heavy part with import() on use`);
     else ok(`dist/${p}: ${kb} KB of JS on first load (${files.length} file(s))`);
   }
   const big = [];
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : big.push(path.join(d, e.name))));
   walk(dist);
   const paid = big.filter((f) => (/\.(m?js|css|wasm)$/.test(f) ? brotli(f) : fs.statSync(f).size) > 100_000);
-  for (const f of paid.filter((f) => path.basename(f) !== "llms.txt")) warn(`${path.relative(ROOT, f)} is over 100 KB stored: it publishes on L1 (about 0.003 AR) instead of free`);
+  for (const f of paid.filter((f) => path.basename(f) !== "llms.txt")) warn(`${path.relative(ROOT, f)} is over 100 KB stored: it publishes on L1 (about 0.01 AR per MB, at least 0.003 AR) instead of free`);
   if (!fs.existsSync(path.join(dist, "llms.txt"))) fail("dist/llms.txt missing");
   const llmsBytes = fs.statSync(path.join(dist, "llms.txt")).size;
   if (llmsBytes > 100_000) warn(`dist/llms.txt is ${Math.round(llmsBytes / 1000)} KB: over 100 KB it publishes on L1 (about 0.003 AR) instead of free; trim llms.md`);

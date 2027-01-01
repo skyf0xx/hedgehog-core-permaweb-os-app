@@ -41,7 +41,7 @@ layer_shape_note: "Commands: skills/permaweb-process (process layer), skills/per
 
 scope_hints:
   - match: ["tools/**", "core.yaml", "package.json", "pnpm-lock.yaml", "vitest.config.mjs"]
-    hint: "workspace tooling ships with the core; a needed change is a Hedgehog issue (hedgehog-permaweb-loop, Filing issues as you build), not an edit here"
+    hint: "a library the app needs is added by the orchestrating session between layers (hedgehog-permaweb-loop, Adding a library); workspace tooling ships with the core; a needed change is a Hedgehog issue (hedgehog-permaweb-loop, Filing issues as you build), not an edit here"
   - match: ["app.json"]
     hint: "app.json is written at intake (pw app, pw feature add) and committed as chore(planning); a change to the shape or the features is a re-plan, never a layer edit"
   - match: ["deploy.json"]

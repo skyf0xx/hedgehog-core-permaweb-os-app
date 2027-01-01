@@ -1,7 +1,7 @@
 // Publishes files and folders to Arweave, signed in the Gleam wallet.
 //   - A file of 100 KB or less as stored (after compression) is an ANS-104
 //     data item uploaded free to up.arweave.net. Served about 10 s later.
-//   - A larger file is an L1 data transaction (at least about 0.003 AR).
+//   - A larger file is an L1 data transaction (about 0.01 AR per MB, at least 0.003 AR).
 //   - A folder adds a path manifest; its routes resolve 15 s to 2 min later.
 //     The manifest carries the listing tags (lib/listing.mjs).
 //   - JS, CSS and WASM are brotli-compressed and tagged Content-Encoding: br

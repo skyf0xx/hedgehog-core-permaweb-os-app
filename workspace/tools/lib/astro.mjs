@@ -21,14 +21,19 @@ const walk = (dir) =>
 
 export const buildId = () => process.env.PW_BUILD_ID ?? new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 
+const PRECACHE_LIMIT = 1_000_000;
+
 const csp = (hashes, t) =>
   [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(" ")}`,
+    // wasm-unsafe-eval compiles WebAssembly only (physics engines); it does not allow eval.
+    `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://arweave.net https://*.arweave.net",
-    `connect-src 'self' https://arweave.net https://*.arweave.net${t.dev ? ` ${t.node}` : ""}`,
-    "worker-src 'self'",
+    // data: and blob: are the page's own bytes: textures inside a .glb, decoder workers, generated audio.
+    `connect-src 'self' data: blob: https://arweave.net https://*.arweave.net${t.dev ? ` ${t.node}` : ""}`,
+    "worker-src 'self' blob:",
+    "media-src 'self' data: blob: https://arweave.net https://*.arweave.net",
     "manifest-src 'self'",
     "font-src 'self'",
     "base-uri 'self'",
@@ -101,7 +106,8 @@ export function permaweb() {
         fs.writeFileSync(path.join(root, "llms.txt"), llms(t, { build, pages }));
         const sw = path.join(root, "sw.js");
         if (fs.existsSync(sw)) {
-          const list = ["./", ...files().filter((f) => f !== "sw.js").map((f) => `./${f}`)];
+          // A file over PRECACHE_LIMIT is cached on first use, so a visit never downloads a whole large game.
+          const list = ["./", ...files().filter((f) => f !== "sw.js" && fs.statSync(path.join(root, f)).size <= PRECACHE_LIMIT).map((f) => `./${f}`)];
           fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace("/* PRECACHE */", list.map((p) => JSON.stringify(p)).join(",")).replace("/* BUILD */", build));
         }
         // Fonts are found only once the CSS has loaded; a preload fetches them alongside it.
