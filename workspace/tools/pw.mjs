@@ -10,7 +10,7 @@ import { startGleamSession } from "./lib/gleam-sign.mjs";
 import { descriptionProblem } from "./lib/listing.mjs";
 import { llms } from "./lib/llms.mjs";
 import { DEFAULT_CREDIT, FEATURE_NAME, halves, hasFrontend, INDEX_KINDS, hasProcess, KINDS, loadApp, loadDeploy, ROOT, saveApp, saveDeploy, SHAPES } from "./lib/paths.mjs";
-import { liveStatus, spawnLive } from "./lib/live.mjs";
+import { benchLive, liveStatus, spawnLive } from "./lib/live.mjs";
 import { client } from "./lib/process-client.mjs";
 import { DEV_IDENTITIES, target } from "./lib/target.mjs";
 import { linkFeatures, newApp, newFeature, newIcons } from "./generators/generate.mjs";
@@ -52,6 +52,7 @@ Deploy (signs with the Gleam wallet; the only step that spends AR)
   deploy [--dry] [--new-process] [--new-reference]
       the front end also creates (first deploy) or moves the stable link; --new-reference starts another one
   live spawn --node <https url>   start the live match's process on a HyperBEAM node; run before deploy
+  live bench --node <url>         time a node's scheduler with a throwaway process
   live status                     whether that node still answers for it
   links [--short]                 the live links from deploy.json; --short waits for the stable link's short form
   name link <name> [--wallet <address>]   move a Permaweb Name you hold to each new version on deploy
@@ -166,7 +167,8 @@ async function main() {
     case "live": {
       if (rest[0] === "status") return liveStatus();
       const node = flag("node");
-      if (rest[0] !== "spawn") throw new Error("usage: live spawn --node <https url> | live status");
+      if (rest[0] === "bench") return benchLive({ node: typeof node === "string" ? node : undefined });
+      if (rest[0] !== "spawn") throw new Error("usage: live spawn --node <https url> | live bench --node <url> | live status");
       return spawnLive({ node: typeof node === "string" ? node : undefined, dry: !!flag("dry") });
     }
     case "links":

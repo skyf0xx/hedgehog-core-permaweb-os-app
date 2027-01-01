@@ -2,8 +2,8 @@
 -- on a second copy of this process on a HyperBEAM node's own scheduler, which
 -- orders a message in well under a second. The wallet signs one Join that names
 -- a session key; that key signs the moves.
--- A node orders a process's messages one at a time, about 6 to 10 a second in
--- all, so a message carries a batch of steps, never one step per key press.
+-- A node runs a process's messages one at a time, a few dozen a second in all,
+-- so a message carries a batch of steps, never one step per key press.
 
 local WIDTH, HEIGHT, MAX_PLAYERS, MAX_STEPS, IDLE = 16, 9, 8, 16, 300
 App.limits.{{feature}} = { width = WIDTH, height = HEIGHT, players = MAX_PLAYERS, steps = MAX_STEPS }

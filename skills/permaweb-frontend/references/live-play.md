@@ -8,24 +8,26 @@ permanent process.
 
 ## What it can carry
 
-Measured on a stock node on the same machine as the player (M-series
-laptop, a small match, 2027-01):
+Measured with `node tools/pw.mjs live bench` on a stock node (HyperBEAM
+`acb90b1`) on the same machine, with a minimal process, 2027-01:
 
 | What | Time |
 |---|---|
-| A signed move, ordered by the node | 20 to 90 ms |
+| A signed move, ordered by the node | about 20 ms; 110 ms with ten players sending at once |
 | A read of the match | 10 to 30 ms |
 | Click to seeing the move, in the generated match | about 0.3 s, mostly its 250 ms poll |
-| Moves one process takes, from all players together | about 6 to 10 a second |
+| Moves one process runs, from all players together | about 55 a second |
 
 Add the network round trip to the node. The last row is the limit to design
-for: a process takes its messages one at a time, and ten players sending
-constantly each waited about 1.7 s.
+for: a process takes its messages one at a time, and heavier rules take
+longer each. Run `live bench` against the node the app will use. Post moves
+to `schedule`, as `live.js` does: `push` waits for the result and managed
+only 6 to 10 a second.
 
 - **Fits**: card and board games, strategy, party and trivia games, co-op,
   auctions, a shared canvas, chat.
-- **Fits with batching**: movement for a few players, a few messages a
-  second each at most. The template does this.
+- **Fits with batching**: movement for about eight players, up to five
+  messages a second each. The template does this.
 - **Doesn't fit**: shooters, racing, anything that sends every frame.
 - Run one process per match or room, not one for every player of the game.
 
