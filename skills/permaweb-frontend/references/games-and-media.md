@@ -8,17 +8,23 @@
 - **Page shape**: one `client:load` island renders the leaderboard from
   the snapshot and a Play button; the engine loads with `import()` on
   Play. The rules and leaderboard stay readable HTML.
-- **Engine by need**: plain Canvas 2D for small 2D; Kaplay or Phaser for
-  scenes and physics; PixiJS for fast 2D rendering; Three.js for 3D;
-  matter.js or Rapier for physics. A big engine exceeds the free 100 KB
-  per file; an upload of about 0.003 AR is fine, loaded on Play.
+- **Engine and libraries**: read the shared `game-libraries` skill. Plain
+  Canvas 2D is enough for a small 2D game. Any size of engine or asset is
+  fine, loaded on Play; `SKILL.md`, "Size", has the costs.
+- **What the site's CSP allows**: WebAssembly (Rapier), and textures,
+  workers and audio from `data:` and `blob:` URLs. PixiJS needs `import
+  "pixi.js/unsafe-eval"` before its first render.
+- **No game server**: the CSP allows connections to arweave.net only, so
+  Colyseus and Trystero don't connect. Multiplayer is turn-based, through
+  the process.
 - **Local state**: Zustand `persist` for settings and saves, behind the
   mounted guard; `idb-keyval` beyond about 5 MB.
 - **Verified leaderboards** (full apps): a seeded PRNG (mulberry32,
   integer math only, so JS and Lua 5.3 agree); the player submits the
   seed and a compact move list in tags (about 2 KB in total); the process
   replays the moves and computes the score. For non-deterministic games,
-  accept scores as claims and label them so.
+  accept scores as claims and label them so. A game
+  on a physics engine is one of these: Lua can't replay the engine.
 - **Leaderboard UX**: play needs no wallet; "Submit your best score" is
   opt-in and shows the fee; the entry appears at once as pending; a daily
   puzzle derives its seed from the date or a block height.
@@ -93,7 +99,7 @@ file before relying on it, and record the result there.
 
 System font stack by default. Otherwise one variable font, self-hosted
 in the `shell` layer; never Google Fonts or any font CDN, and no new
-dependency (`package.json` is tool-owned).
+dependency.
 
 1. Take the woff2 from its Fontsource package without installing it:
    `npm pack @fontsource-variable/<name>` in a temporary folder, then
@@ -123,5 +129,5 @@ built stylesheet points at a path that won't resolve.
 | Notifications | Inline status lines | Toasts |
 
 Adding a dependency is a `package.json` change, outside every layer's
-scope: raise it with the user, and as a suggestion issue if the core
-should ship it.
+scope: the orchestrating session makes it (`hedgehog-permaweb-loop`,
+"Adding a library").

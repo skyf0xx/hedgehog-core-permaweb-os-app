@@ -39,7 +39,7 @@ to match.
 | The stable link: creating it, and moving it on each deploy | free |
 | Moving a linked name: a reference name | free |
 | Moving a linked name: a carrier name | about 0.21 AR the first time (new-wallet fee), then about 0.000034 AR |
-| A larger file | about 0.003 AR each |
+| A larger file | about 0.01 AR per MB, at least 0.003 AR (10 MB is about 0.11 AR) |
 | Process code upload | about 0.003 AR |
 | Creating the process | about 0.000034 AR |
 | Each message (any user, any write) | about 0.000034 AR, paid by the sender |

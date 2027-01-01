@@ -77,7 +77,8 @@ The scope gate in `hedgehog verify` refuses writes outside ALLOWED SCOPE
 (`scope_violation`; `src/db/verify.mjs`), and `core.yaml`'s `scope_hints`
 name why `tools/`, `core.yaml`, `package.json`, the lockfile, `app.json`
 and `deploy.json` are out of scope. A change the tools need goes in an
-`ISSUES:` line, and a needed change elsewhere is a Correction Protocol
+`ISSUES:` line, a library the layer needs is a request to the
+orchestrating session, and a needed change elsewhere is a Correction Protocol
 case for the orchestrating session. A font is a self-hosted file, not a
 dependency (`permaweb-frontend`, references, "Fonts").
 
