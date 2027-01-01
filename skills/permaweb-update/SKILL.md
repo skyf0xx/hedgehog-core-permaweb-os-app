@@ -1,13 +1,18 @@
 ---
 name: permaweb-update
-description: Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation, creating a new Permaweb Name). Checks whether HyperBEAM and arweave.net have lifted a limit this core designs around, confirms it live, and raises the change as a Hedgehog issue.
+description: Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation, creating a new Permaweb Name), or before building or redeploying a live match. Checks whether HyperBEAM and arweave.net have lifted a limit this core designs around, or moved a number or behavior it relies on, confirms it live, and raises the change as a Hedgehog issue.
 ---
 
 # Permaweb update check
 
 The target is **arweave.net** running public HyperBEAM
 (`permaweb/HyperBEAM`). Other operators' nodes run their own builds and
-say nothing about arweave.net: don't check them.
+say nothing about arweave.net: don't check them. The one exception is the
+node an app's live match runs on (section 3).
+
+HyperBEAM is in flux. Treat every number and limit in this core's skills as
+true on the date of its baseline, and re-check it here before a plan depends
+on it.
 
 ## 1. Static signals (free)
 
@@ -52,7 +57,34 @@ probe and its cost, and ask first.
   slot, then check whether the second process got a new slot from the
   first. Baseline: never delivered.
 
-## 3. Record the result
+## 3. Live matches and upload prices
+
+`permaweb-frontend`'s `references/live-play.md` rests on these. Check them
+when the app has a `live` feature, or is about to get one.
+
+```sh
+gh api 'repos/permaweb/HyperBEAM/commits?path=src/preloaded/process/dev_scheduler_server.erl&since=2027-01-01T00:00:00Z' --jq '.[] | [.commit.author.date[0:10], .commit.message[0:80]] | @tsv'
+gh api 'repos/permaweb/HyperBEAM/commits?path=src/preloaded/process/dev_scheduler.erl&since=2027-01-01T00:00:00Z' --jq '.[] | [.commit.author.date[0:10], .commit.message[0:80]] | @tsv'
+curl -s https://arweave.net/price/10000000
+node tools/pw.mjs live status
+node tools/pw.mjs live bench --node <the match's node>
+```
+
+`live bench` spawns a throwaway process with keys held in memory. The node
+may publish it, and may charge: ask before running it on a node the user
+doesn't operate.
+
+| What | Baseline (`acb90b1`, 2027-01) | When it moves |
+|---|---|---|
+| Moves one process runs | about 55 a second | Update the table and the "Fits" list |
+| A move, one sender | about 20 ms on the same machine | Update the table |
+| `string.gmatch` | fails | Drop its rule from `tools/lib/bundle.mjs` |
+| Default `scheduling-mode` | answers after the upload to Arweave | Update "The node" |
+| `aggressive` mode | never answers the sender | Faster moves may be possible |
+| Upload price (`/price/10000000`) | about 0.106 AR for 10 MB | Update the cost in `permaweb-deploy`, `permaweb-frontend` and `tools/lib/checks.mjs` |
+| arweave.net's own `scheduler@1.0` | a process is lost when its pool member rotates out | A member that publishes a `location@1.0` record: arweave.net could run matches |
+
+## 4. Record the result
 
 - If nothing changed, say so in one line with the date. Spend no AR.
 - When a probe passes, tell the user what changed, what was verified
@@ -61,6 +93,6 @@ probe and its cost, and ask first.
   `skyf0xx/hedgehog-core-permaweb-os-app`) to update this core: the "Not
   possible today" list in `hedgehog-permaweb-loop`, the node rules in
   `permaweb-process`, the v0.1 limits in `CLAUDE.core.md`, the timings in
-  `permaweb-deploy`, and this skill's baselines. A name-creation change
+  `permaweb-deploy`, `live-play.md`, and this skill's baselines. A name-creation change
   also touches `permaweb-deploy`, "Permaweb Names", and
   `tools/lib/names.mjs`.
