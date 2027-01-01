@@ -11,6 +11,7 @@ import { at, rel, TOOLS } from "./paths.mjs";
 const LINT = [
   [/<\s*(const|close)\s*>/, "<const>/<close> are Lua 5.4; the node runs Lua 5.3"],
   [/\bmath\.random\b/, "math.random is sandboxed on the node: derive randomness from a seed or commit-reveal"],
+  [/\bgmatch\b/, "string.gmatch fails on the node: loop with string.find or string.sub"],
   [/\bos\.(time|clock|date)\b/, "the node has no clock: use ctx.height (block height, about 2 min per block)"],
   [/\bio\.|\bloadfile\b|\bdofile\b|\brequire\s*\(/, "no file or module loading on the node: keep everything in process/"],
 ];

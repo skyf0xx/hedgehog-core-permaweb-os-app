@@ -31,7 +31,7 @@ const csp = (hashes, t) =>
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://arweave.net https://*.arweave.net",
     // data: and blob: are the page's own bytes: textures inside a .glb, decoder workers, generated audio.
-    `connect-src 'self' data: blob: https://arweave.net https://*.arweave.net${t.dev ? ` ${t.node}` : ""}`,
+    `connect-src 'self' data: blob: https://arweave.net https://*.arweave.net${t.dev ? ` ${t.node}` : ""}${t.live && !t.live.dev ? ` ${t.live.node}` : ""}`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob: https://arweave.net https://*.arweave.net",
     "manifest-src 'self'",
@@ -52,7 +52,7 @@ export function permaweb() {
           build: { inlineStylesheets: "auto" },
           vite: {
             define: {
-              __PW__: JSON.stringify({ node: t.node, pid: t.pid, module: t.module, build, dev: t.dev, name: t.app, og: process.env.PW_OG_IMAGE_ID ?? "" }),
+              __PW__: JSON.stringify({ node: t.node, pid: t.pid, module: t.module, build, dev: t.dev, live: t.live ?? null, name: t.app, og: process.env.PW_OG_IMAGE_ID ?? "" }),
             },
           },
         });

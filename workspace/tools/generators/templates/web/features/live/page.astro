@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import {{Feature}} from "../features/{{feature}}/{{Feature}}.jsx";
+---
+<Base title="{{TITLE}} · {{NAME}}" description="{{TITLE}}">
+  <h1>{{TITLE}}</h1>
+  <p>A live match for up to eight players. Move your square and be first to each coin. Joining takes one wallet approval; your moves after that are free and need none.</p>
+  <{{Feature}} client:load />
+</Base>
