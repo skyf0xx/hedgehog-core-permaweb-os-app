@@ -114,6 +114,18 @@ jobs:
             assert.ok(descriptionProblem("") && descriptionProblem("One. Two.") && descriptionProblem("word ".repeat(16)));
             assert.strictEqual(descriptionProblem("Build and deploy Permaweb Apps easy with Gleam Build Factory"), null);
             assert.strictEqual(descriptionProblem(app.description), null);'
+          if [ "$SHAPE" != backend ]; then
+            # Game engines: WebAssembly physics, .glb textures, decoder workers.
+            grep -q "'wasm-unsafe-eval'" dist/index.html
+            grep -q "connect-src 'self' data: blob:" dist/index.html
+            grep -q "worker-src 'self' blob:" dist/index.html
+            # A large file is left out of the service worker's install list.
+            head -c 1000001 /dev/zero > public/big.bin
+            node tools/pw.mjs check ship > "$RUNNER_TEMP/big.log"
+            test -f dist/big.bin
+            if grep -q "big.bin" dist/sw.js; then echo "sw.js precaches a file over 1 MB"; exit 1; fi
+            rm public/big.bin
+          fi
           if [ "$SHAPE" = frontend ] && echo "$FEATURES" | grep -q ':index'; then
             test "$(ls dist/*.html | wc -l)" -eq 2
           fi

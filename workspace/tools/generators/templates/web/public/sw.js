@@ -3,7 +3,8 @@
 // Process reads go to arweave.net (another origin) and are never cached here.
 //
 // Each build has its own cache, filled at install with every file in dist/
-// (the build fills PRECACHE and BUILD). A version link serves one manifest, so
+// of 1 MB or less (the build fills PRECACHE and BUILD); a larger file is
+// cached the first time the page asks for it. A version link serves one manifest, so
 // its sw.js never changes and its cache never needs checking. The share link,
 // the stable link and a linked name move to each new deploy: on a visit the
 // browser fetches sw.js in the background, finds the new build's, installs it
@@ -55,7 +56,7 @@ self.addEventListener("fetch", (e) => {
       const hit = (await c.match(k)) || (hashed && (await caches.match(k)));
       if (hit) return hit;
       const res = await fetch(e.request);
-      if (res.ok) c.put(k, res.clone());
+      if (res.status === 200) c.put(k, res.clone());
       return res;
     })
   );
