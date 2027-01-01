@@ -92,6 +92,18 @@ export async function startDevnode({ port = DEV_PORT, mode = "quick", log = cons
     else save();
   }
 
+  // A live match's message: a node's own scheduler gives it a slot at once, in
+  // any chain mode.
+  async function order(m) {
+    m.height = chain.height;
+    chain.msgs[m.id] = m;
+    sim.height = m.height;
+    await sim.send(m.from, m.action, m.tags);
+    m.slot = sim.slot - 1;
+    chain.scheduled.push(m.id);
+    save();
+  }
+
   let timer;
   const pace = () => {
     clearInterval(timer);
@@ -173,10 +185,11 @@ export async function startDevnode({ port = DEV_PORT, mode = "quick", log = cons
       return send(200, summary());
     }
     if (p === "/~dev/send") {
-      const { from, action, tags = {} } = json();
+      const { from, action, tags = {}, live = false } = json();
       if (!/^[A-Za-z0-9_-]{43}$/.test(from ?? "") || !action) return send(400, "from (43 chars) and action required", "text/plain");
       const m = { id: newId(), from, action, tags, sentAt: new Date().toISOString() };
-      await submit(m);
+      if (live) await order(m);
+      else await submit(m);
       return send(200, { id: m.id });
     }
     if (p === "/tx" && req.method === "POST") {

@@ -14,9 +14,9 @@
 - **What the site's CSP allows**: WebAssembly (Rapier), and textures,
   workers and audio from `data:` and `blob:` URLs. PixiJS needs `import
   "pixi.js/unsafe-eval"` before its first render.
-- **No game server**: the CSP allows connections to arweave.net only, so
-  Colyseus and Trystero don't connect. Multiplayer is turn-based, through
-  the process.
+- **Multiplayer**: turn-based through the permanent process, or live on a
+  HyperBEAM node (the `live` kind, `live-play.md`). Use these in place of
+  Colyseus and Trystero, whose servers the CSP does not allow.
 - **Local state**: Zustand `persist` for settings and saves, behind the
   mounted guard; `idb-keyval` beyond about 5 MB.
 - **Verified leaderboards** (full apps): a seeded PRNG (mulberry32,

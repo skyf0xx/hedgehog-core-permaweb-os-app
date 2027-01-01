@@ -21,7 +21,7 @@ import { startGleamSession } from "./gleam-sign.mjs";
 import { listingLine, listingProblem } from "./listing.mjs";
 import { llms } from "./llms.mjs";
 import { resolveName } from "./names.mjs";
-import { at, creditText, hasFrontend, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
+import { at, creditText, hasFrontend, hasLive, hasProcess, loadApp, loadDeploy, saveDeploy } from "./paths.mjs";
 import { client } from "./process-client.mjs";
 import { plan, postItem, publishDir, publishFile, record, rounds, sandbox, arweave } from "./publish.mjs";
 import { createItem, findShort, moveItem, nextTimestamp, record as referenceRecord } from "./reference.mjs";
@@ -108,11 +108,14 @@ export async function deploy({ planOnly = false, dry = false, newProcess = false
   const problem = hasFrontend(app) && listingProblem(app);
   if (problem) throw new Error(problem);
 
+  if (hasLive(app) && hasFrontend(app) && !d.live) throw new Error("this app has a live match and no process running it: node tools/pw.mjs live spawn --node <https url> (skills/permaweb-frontend, references/live-play.md)");
+
   const steps = [];
   let b, processChanged = false, ref = null, name = null;
   if (hasProcess(app)) {
     b = bundle({ name: app.name });
     processChanged = !d.process || d.process.sha !== b.sha;
+    if (hasLive(app) && d.live && d.live.sha !== b.sha) log(`  note: the live match on ${d.live.node} runs older process code; node tools/pw.mjs live spawn starts a new one with empty state.`);
     if (d.process && processChanged && !newProcess) {
       throw new Error(
         `process code changed since ${d.process.pid} was deployed. Deployed code can't be changed: new code means a new process with empty state, and the old one stays readable at its id forever.\n` +

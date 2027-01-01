@@ -35,6 +35,8 @@ jobs:
         include:
           - shape: full
             features: "entries:records daily:game"
+          - shape: full
+            features: "arena:live"
           - shape: frontend
             features: "timer:local about:page"
           - shape: backend

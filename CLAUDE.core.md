@@ -63,7 +63,8 @@ a devnode. Nothing goes on Arweave until the user asks to deploy.
 ### v0.1 limits
 
 arweave.net cannot do some things today (process-to-process messages,
-timestamps, confirmation faster than about 20 minutes, real-time
-multiplayer, creating a new Permaweb Name). `hedgehog-permaweb-loop`'s
+timestamps, confirmation faster than about 20 minutes, creating a new
+Permaweb Name). Live multiplayer runs on a HyperBEAM node's own scheduler
+(the `live` kind). `hedgehog-permaweb-loop`'s
 "Not possible today" lists them and `permaweb-update` checks whether any
 has changed.

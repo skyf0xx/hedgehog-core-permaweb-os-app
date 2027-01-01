@@ -48,7 +48,10 @@ Run once per request, before `shell` is claimed.
 4. **Decide the features**, each with a kind (`node tools/pw.mjs help`
    lists them): `records` (owned, versioned items with a paged list),
    `game` (a seeded canvas game; with a process, a leaderboard that
-   replays moves), `page` (static content), `local` (an interactive tool
+   replays moves), `live` (a live match for a few players on a HyperBEAM
+   node the user names; read `permaweb-frontend`'s
+   `references/live-play.md` for what it can carry and what it needs
+   before proposing it), `page` (static content), `local` (an interactive tool
    whose data stays in the browser; a file-drop or upload tool starts from
    `permaweb-frontend`'s `references/file-drop.md`), `process` (handlers and reads,
    starting blank). Pick the kind whose template is closest; the layer
@@ -102,8 +105,8 @@ On arweave.net as of this core's release (`permaweb-update` re-checks):
   deadline finer than a few minutes.
 - **Slow confirmation**: about 20 min, sometimes 45. The UI shows the
   write at once from the node's optimistic state (about 10 s), but
-  nothing real-time: no live multiplayer, chat that feels instant, or
-  auctions that close on the second.
+  nothing real-time. Live multiplayer, chat and quick auctions run on a
+  HyperBEAM node's own scheduler instead: the `live` kind.
 - **Writers pay**: each message costs about 0.000034 AR from the sender's
   own wallet. Reads are free.
 - **Small messages**: about 2 KB of tags per message. Larger content is

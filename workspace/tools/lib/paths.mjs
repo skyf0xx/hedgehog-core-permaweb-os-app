@@ -13,6 +13,7 @@ export const SHAPES = ["frontend", "backend", "full"];
 export const KINDS = {
   records: { process: true, ui: true, about: "records with an owner and a version: add, edit, delete, a paged list" },
   game: { process: "optional", ui: true, about: "a canvas game with seeded rules; with a process, a verified leaderboard that replays moves" },
+  live: { process: true, ui: true, about: "a live match for a few players, on a HyperBEAM node's own scheduler: one wallet approval, then moves in well under a second" },
   page: { process: false, ui: true, about: "a static page: content, docs, an explainer" },
   local: { process: false, ui: true, about: "an interactive tool whose data stays in the browser (persisted store)" },
   process: { process: true, ui: false, about: "process handlers and reads only, starting blank" },
@@ -61,6 +62,8 @@ export const saveDeploy = (d) => writeJson(at("deploy.json"), d);
 // Feature names are snake_case: guest_book -> GuestBook (Lua action prefix and component name).
 export const FEATURE_NAME = /^[a-z][a-z0-9_]*$/;
 export const pascal = (s) => s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+
+export const hasLive = (app) => hasProcess(app) && Object.values(app.features ?? {}).some((f) => f.kind === "live");
 
 // Whether a feature has a process half / a UI half in this app.
 export function halves(app, name) {

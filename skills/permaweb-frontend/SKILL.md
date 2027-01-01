@@ -248,6 +248,7 @@ feature folder; `index.astro` and the global styles stay with the shell
 ## Games
 
 The shared `game-libraries` skill picks the engine and libraries.
+`references/live-play.md` has live multiplayer on a HyperBEAM node.
 `references/games-and-media.md` has the permaweb's game, image, icon, font and audio
 patterns. The `game` kind's template is a seeded daily puzzle: the canvas
 engine loads on Play (`engine.js`), rules are integer math in `rules.js`
